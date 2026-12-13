@@ -1,4 +1,4 @@
-# Sistema de Estudiantes ProfGermandario · v1.4
+# Sistema de Estudiantes ProfGermandario · v1.5
 
 Plataforma de gestión educativa y comercial para ProfGermandario: registro de prospectos, lista de espera, reservas, panel administrativo y seguimiento del progreso y de la relación comercial. Está construida dentro de este repositorio (GitHub Pages) sobre el **mismo proyecto Supabase** que ya usa `palekor-sync.js`, sin modificar ninguna app existente.
 
@@ -17,7 +17,9 @@ Plataforma de gestión educativa y comercial para ProfGermandario: registro de p
 | 5. Progreso y comercial | Ficha → Progreso, Evaluaciones, Tareas, Pagos | Perfil educativo (nivel inicial/actual estimado, habilidades, observaciones, próximos objetivos, fecha de revisión), ruta de 18 pasos configurable, evaluaciones por habilidad con historial, tareas y recordatorios, plan, fechas, precio acordado, pagos, saldo, renovación. |
 | 6. Acceso y journal (v1.2) | Ficha → Journal · `journal.html` · `pg-access.js` · lecciones `steps/` | Códigos de acceso por estudiante creados en el panel (programa, vigencia, nota), activos al instante, sin editar GitHub; renovar, cambiar programa, revocar y reactivar llegan al dispositivo; hasta 5 dispositivos por código. Con autorización expresa del estudiante, el journal envía su avance, racha y última conexión, sus escritos y reflexiones y sus reportes del día; el profesor corrige cada texto en la ficha y la corrección vuelve al journal. **Mensajes directos (v1.3):** escribes en la ficha → Journal y al estudiante le aparece en pantalla al abrir su journal (no requiere que comparta); la ficha muestra *Entregado* y *Leído*, y puedes retirar un mensaje antes de que lo lea. **Tablero Journal (v1.4):** en el menú del panel, todos los estudiantes juntos: quién está en línea, quién entró hoy, entradas recientes con hora y tiempo aproximado, tira de días activos (14 días), misiones, racha, estrellas y textos por revisar; además "Necesitan tu atención" (no entran hace 3+ días, acceso por vencer, con acceso pero sin compartir). Indicadores en Inicio y filtros en Estudiantes. |
 
-**Fuera del alcance de la v1.4** (decisiones documentadas en la sección 18): cuentas de estudiante, sesiones grupales con capacidad mayor a uno, envío automático real de correos/WhatsApp y cobros en línea.
+| 7. Clases y seguimiento (v1.5) | Panel → **Clases** (también en la barra inferior del celular) | **Calendario interactivo** Día / Semana / Mes: cada clase muestra el estudiante, el paso que le toca y su % de avance; tocar un espacio vacío abre «Agendar» con ese día y hora; arrastrar una clase la mueve (con confirmación y aviso de reprogramación en Mensajes); en el celular, tira de días y tarjetas con «✓ Asistió / ✗ No asistió». **Horarios semanales**: días con un toque (L M X J V S D), hora con atajos y ±15 min, duración, desde/hasta (sin fin, 4/8/12 semanas, fin del plan o fecha); generan sesiones reales en la Agenda (bloquean ese horario en /reservar/), siempre 8 semanas adelante, sin llenar Mensajes de confirmaciones; saltan días bloqueados y cruces, y dicen con quién. **Notas de cada clase** (plan/boceto, qué vimos, tarea, nota para la próxima vez, paso trabajado) y casillas de lo dominado. **Seguimiento**: punto de entrada por nivel (A1, A2−, A2+, B1−, B1+, B2, C1; editables) — los pasos anteriores quedan exentos y el % se calcula sobre la ruta de cada persona; incluir un paso anterior como repaso o quitar uno; **puntos dentro de cada paso** (Clases → Ruta y puntos); «Dónde va» con lo que le falta de lo ya visto, la última clase y la próxima; resumen para copiar y WhatsApp para retomar. Estudiantes y la ficha muestran el % de la ruta. |
+
+**Fuera del alcance de la v1.5** (decisiones documentadas en la sección 18): cuentas de estudiante, sesiones grupales con capacidad mayor a uno, envío automático real de correos/WhatsApp y cobros en línea.
 
 ## 2. Arquitectura general
 
@@ -56,6 +58,9 @@ GitHub Pages es solo alojamiento estático: no guarda datos ni ejecuta lógica p
 | Journal compartido | `sms_journal` (avance y conexión), `sms_journal_texts` (textos + retroalimentación), `sms_journal_reports` (reporte de cada día) |
 | Mensajes del profesor | `sms_journal_messages` (texto, enviado, entregado, leído, retirado) |
 | Entradas al journal | `sms_journal_visits` (por estudiante y día: primera y última señal, entradas, tiempo activo aproximado; solo de quienes comparten) |
+| Horarios semanales de clase (v1.5) | `sms_class_schedules` (+ `schedule_id` y `schedule_date` en `sms_bookings`) |
+| Notas de cada clase (v1.5) | `sms_class_notes` |
+| Puntos de cada paso y logros (v1.5) | `sms_step_items`, `sms_item_progress` (+ `route_entry_step` y `route_overrides` en `sms_students`) |
 | Técnicas internas (sin acceso desde la API) | `sms_settings`, `sms_secrets`, `sms_submissions`, `sms_rate_events` |
 
 ## 3. Tecnologías
@@ -134,13 +139,15 @@ Resultados de la última ejecución (Postgres 16 con un entorno equivalente a Su
 | SQL v1.2 (`test_v12.sql`, acceso y journal) | 83 / 83 |
 | SQL v1.3 (`test_v13.sql`, mensajes) | 23 / 23 |
 | SQL v1.4 (`test_v14.sql`, entradas y tablero) | 22 / 22 |
-| Unitarias del cliente (`core.test.mjs`) | 11 / 11 |
+| SQL v1.5 (`test_v15.sql`, horarios semanales, cruces, días bloqueados, clase movida, notas, puntos, detener, fusión, exportación, supresión) | 34 / 34 |
+| Unitarias del cliente (`core.test.mjs`, incluye la ruta de cada estudiante) | 15 / 15 |
 | E2E páginas públicas (`test_public.py`, incluye el campo trampa vs. autocompletado) | 32 / 32 |
 | E2E panel (`test_admin.py`) | 55 / 55 |
 | E2E prospectos (`test_prospects.py`: aparece al entrar y al llegar alguien nuevo, saludo por WhatsApp, contactado, archivar, posponer, celular) | 18 / 18 |
-| E2E journal (`test_journal.py`: código en el panel → teléfono → autorización → envío → corrección → mensajes → tablero → revocar/reactivar/renovar) | 64 / 64 |
+| E2E journal (`test_journal.py`: código en el panel → teléfono → autorización → envío → corrección → mensajes → tablero → revocar/reactivar/renovar) | 82 / 83 (la que falla ya fallaba antes de la v1.5: el `journal.html` actual de `main` cambió el formato del perfil que la prueba espera) |
+| E2E clases (`test_clases.py`: agendar horario, resumen en vivo, arrastrar para mover, tocar para agendar, notas y puntos, asistió, vista Mes, punto de entrada, repaso, detener, una sola vez, celular) | 37 / 37 |
 
-Las pruebas E2E sirven el repositorio completo con la misma estructura de GitHub Pages (`/lecciones/sistema-estudiantes/…`, `/lecciones/journal.html`, `/lecciones/steps/…`). Además: actualizaciones v1.0 → v1.1, v1.1 → v1.2, v1.2 → v1.3 y v1.3 → v1.4 probadas con datos existentes; auditoría automática de que todas las tablas tienen RLS, todas las funciones tienen `search_path` fijo y el rol público no tiene permisos directos sobre ninguna tabla.
+Las pruebas E2E sirven el repositorio completo con la misma estructura de GitHub Pages (`/lecciones/sistema-estudiantes/…`, `/lecciones/journal.html`, `/lecciones/steps/…`). Además: actualizaciones v1.0 → v1.1, v1.1 → v1.2, v1.2 → v1.3, v1.3 → v1.4 y v1.4 → v1.5 probadas con datos existentes; auditoría automática de que todas las tablas tienen RLS, todas las funciones tienen `search_path` fijo y el rol público no tiene permisos directos sobre ninguna tabla.
 
 **No probado** (requiere el Supabase real o credenciales): envío real del correo con código, Realtime, cabeceras de IP del proxy de Supabase, `pg_cron` y las llamadas del journal con la llave publicable real (`sb_publishable_…` en la cabecera `apikey`; en las pruebas se usa una llave local equivalente).
 
@@ -203,6 +210,7 @@ for f in sistema/*.js sistema/admin/*.js sistema/admin/views/*.js; do node --exp
 - **Mensajes:** se preparan solos, pero se envían con un toque por una persona del equipo hasta conectar un proveedor.
 - **Cancelación por la propia persona:** se hace escribiendo por WhatsApp; el equipo la registra en la agenda.
 - **Política de privacidad:** borrador para Colombia (Ley 1581 de 2012); debe revisarla un abogado antes del lanzamiento. No es asesoría jurídica.
+- **Clases (v1.5):** arrastrar para mover funciona con ratón o lápiz; en el celular se abre la clase y se usa «Mover / editar». Para cambiar la hora de un horario semanal se detiene y se agenda uno nuevo (las clases pasadas y sus notas se conservan). Al detener un horario no se prepara un aviso por cada sesión cancelada: avisa tú a la persona. Las sesiones de un horario se mantienen 8 semanas adelante cuando alguien del equipo abre Clases.
 - **Ruta de 18 pasos:** los pasos 1–11 toman su nombre de `steps/` y `steps/map.txt`; del 12 al 18 quedan "por definir". Descripción, objetivo, recursos y criterios se completan en Ajustes (no se inventaron).
 - **Idioma:** español completo; inglés preparado parcialmente en `sistema/i18n.js`.
 - **Códigos antiguos (`pg-access.js`):** siguen funcionando igual, pero esos dispositivos no se conectan al panel. Para conectarlos, registra el código en la ficha (Journal → Nuevo código → "Registrar un código que ya existe") o crea uno nuevo, y pide al estudiante que lo escriba en Membership → "Use a different code".

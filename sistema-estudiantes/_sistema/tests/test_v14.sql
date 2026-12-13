@@ -121,7 +121,7 @@ do $$ declare b jsonb; j jsonb; e jsonb; begin
   perform pg_temp.ok(j->>'sharing' = 'false' and jsonb_array_length(j->'visits') = 0 and j->>'missions' is null, 'tras retirar la autorización, el tablero ya no muestra sus entradas ni progreso');
   e := public.sms_student_export(pg_temp.get('julia')::uuid);
   perform pg_temp.ok(jsonb_array_length(e->'journal_visits') = 2, 'la exportación de la persona incluye sus entradas');
-  perform pg_temp.ok((public.sms_backup_export()->>'version') = '1.4', 'respaldo v1.4');
+  perform pg_temp.ok((public.sms_backup_export()->>'version') in ('1.4','1.5'), 'respaldo v1.4+');
   perform public.sms_journal_purge(pg_temp.get('julia')::uuid);
   perform pg_temp.ok(not exists (select 1 from public.sms_journal_visits where student_id = pg_temp.get('julia')::uuid), 'borrar datos del journal borra también las entradas');
 end $$;

@@ -2,6 +2,7 @@
 // Ejecutar: node _sistema/tests/core.test.mjs
 import assert from "node:assert/strict";
 import * as C from "../../sistema/core.js";
+import * as T from "../../sistema/admin/tracking.js";
 
 let n = 0;
 const t = (name, fn) => { fn(); n++; console.log("PASS:", name); };
@@ -86,6 +87,45 @@ t("lista de países en español", () => {
 t("enlaces de WhatsApp y plantillas", () => {
   assert.equal(C.waLink("+57 300 111 2233", "Hola Ana"), "https://wa.me/573001112233?text=Hola%20Ana");
   assert.equal(C.fillTemplate("Hola {nombre}, {link}", { nombre: "Ana", link: "x" }), "Hola Ana, x");
+});
+
+/* ---------- v1.5: ruta de cada estudiante ---------- */
+const STEPS = [1, 2, 3, 4, 5, 6, 7, 8].map((n) => ({ step_no: n, title: "Paso " + n }));
+const ITEMS = { 2: [{ id: "a" }, { id: "b" }], 6: [{ id: "c" }] };
+
+t("ruta: el punto de entrada deja exentos los pasos anteriores", () => {
+  const stu = { route_entry_step: 5, route_overrides: {} };
+  assert.deepEqual(T.routeOf(stu, STEPS).map((s) => s.step_no), [5, 6, 7, 8]);
+  const a = T.analyze(stu, STEPS, {}, ITEMS, new Set());
+  assert.equal(a.cur.step_no, 5);
+  assert.equal(a.exempt, 4);
+  assert.equal(a.total, 5);          // 4 pasos + 1 punto del paso 6 (los del paso 2 no cuentan)
+  assert.equal(a.gaps.length, 0);
+});
+
+t("ruta: incluir un paso anterior para repaso y quitar uno", () => {
+  const stu = { route_entry_step: 5, route_overrides: { 2: "in", 8: "out" } };
+  assert.deepEqual(T.routeOf(stu, STEPS).map((s) => s.step_no), [2, 5, 6, 7]);
+  const a = T.analyze(stu, STEPS, { 5: { status: "completed" } }, ITEMS, new Set(["a"]));
+  assert.equal(a.cur.step_no, 2);                       // el repaso es lo primero pendiente
+  assert.equal(a.pendingNow.map((x) => x.id).join(), "b");
+});
+
+t("ruta: huecos = pasos saltados y puntos sin lograr de lo ya visto", () => {
+  const stu = {};
+  const prog = { 1: { status: "completed" }, 2: { status: "completed" }, 4: { status: "completed" }, 6: { status: "completed" } };
+  const a = T.analyze(stu, STEPS, prog, ITEMS, new Set(["a"]));
+  assert.equal(a.cur.step_no, 3);
+  // paso 3 es el actual (no es hueco); hueco: paso 5 saltado, punto b del paso 2, punto c del paso 6
+  assert.deepEqual(a.gaps.map((g) => (g.kind === "step" ? "p" + g.step.step_no : g.item.id)).sort(), ["b", "c", "p5"]);
+  assert.equal(a.pct, Math.round(100 * 5 / 11));
+});
+
+t("ruta: etiquetas del punto de entrada", () => {
+  assert.equal(T.entryLabel({ route_entry_step: 10 }, STEPS, {}), "B1−");
+  assert.equal(T.entryLabel({}, STEPS, {}), "A1");
+  assert.equal(T.entryLabel({ route_entry_step: 3 }, STEPS, { route_entry_presets: [{ label: "Mío · x", step: 2 }] }), "Desde el paso 3");
+  assert.equal(T.hueOf("abc"), T.hueOf("abc"));
 });
 
 console.log(`\n${n} pruebas unitarias OK`);

@@ -1,5 +1,5 @@
 -- =====================================================================
---  ProfGermandario · Sistema de Gestión de Estudiantes (SMS) · v1.4
+--  ProfGermandario · Sistema de Gestión de Estudiantes (SMS) · v1.5
 --  Migración 001 — esquema completo (instala desde cero o actualiza
 --  una instalación anterior sin perder datos; se puede re-ejecutar)
 --
@@ -591,6 +591,78 @@ create table if not exists public.sms_journal_visits (
   primary key (student_id, day)
 );
 create index if not exists sms_journal_visits_last_idx on public.sms_journal_visits (last_at desc);
+
+
+-- ---------------------------------------------------------------------
+-- 1d. CALENDARIO DE CLASES Y SEGUIMIENTO (v1.5)
+--     Horarios semanales por estudiante (generan sesiones reales en la
+--     agenda), notas de cada clase, puntos dentro de cada paso de la
+--     ruta y punto de entrada de cada estudiante.
+-- ---------------------------------------------------------------------
+create table if not exists public.sms_class_schedules (
+  id               uuid primary key default gen_random_uuid(),
+  student_id       uuid not null references public.sms_students(id) on delete cascade,
+  weekday          smallint not null check (weekday between 1 and 7),     -- ISO: 1=lunes … 7=domingo
+  start_time       time not null,
+  minutes          smallint not null default 60 check (minutes between 15 and 240),
+  channel          text check (channel in ('meet','zoom','whatsapp','in_person','other')),
+  meeting_url      text check (meeting_url ~ '^https://' and char_length(meeting_url) <= 500),
+  valid_from       date not null default current_date,
+  valid_until      date,
+  active           boolean not null default true,
+  generated_until  date,
+  created_by       uuid default auth.uid(),
+  created_at       timestamptz not null default now(),
+  updated_at       timestamptz not null default now(),
+  check (valid_until is null or valid_until >= valid_from - 1)
+);
+create index if not exists sms_class_schedules_student_idx on public.sms_class_schedules (student_id) where active;
+
+-- Cada sesión generada recuerda su horario y la fecha que representa
+-- (si se mueve a otra hora o día, el horario no la vuelve a crear).
+alter table public.sms_bookings
+  add column if not exists schedule_id   uuid references public.sms_class_schedules(id) on delete set null,
+  add column if not exists schedule_date date;
+create unique index if not exists sms_bookings_schedule_occ_uq on public.sms_bookings (schedule_id, schedule_date)
+  where schedule_id is not null;
+
+create table if not exists public.sms_class_notes (
+  booking_id  uuid primary key references public.sms_bookings(id) on delete cascade,
+  student_id  uuid not null references public.sms_students(id) on delete cascade,
+  step_no     smallint references public.sms_journey_steps(step_no) on update cascade on delete set null,
+  plan        text check (char_length(plan) <= 1000),
+  covered     text check (char_length(covered) <= 2000),
+  homework    text check (char_length(homework) <= 1000),
+  note        text check (char_length(note) <= 1000),
+  updated_by  uuid default auth.uid(),
+  updated_at  timestamptz not null default now()
+);
+create index if not exists sms_class_notes_student_idx on public.sms_class_notes (student_id);
+
+create table if not exists public.sms_step_items (
+  id          uuid primary key default gen_random_uuid(),
+  step_no     smallint not null references public.sms_journey_steps(step_no) on update cascade on delete cascade,
+  text        text not null check (char_length(text) between 1 and 300),
+  sort        smallint not null default 0,
+  active      boolean not null default true,
+  created_at  timestamptz not null default now()
+);
+create index if not exists sms_step_items_step_idx on public.sms_step_items (step_no, sort);
+
+create table if not exists public.sms_item_progress (
+  student_id  uuid not null references public.sms_students(id) on delete cascade,
+  item_id     uuid not null references public.sms_step_items(id) on delete cascade,
+  done_at     timestamptz not null default now(),
+  updated_by  uuid default auth.uid(),
+  primary key (student_id, item_id)
+);
+
+-- Punto de entrada: los pasos anteriores no cuentan como pendientes ni en el %.
+-- route_overrides: {"7":"in"} incluye un paso anterior para repaso; {"12":"out"} lo quita.
+alter table public.sms_students
+  add column if not exists route_entry_step smallint check (route_entry_step between 1 and 99),
+  add column if not exists route_overrides  jsonb not null default '{}'::jsonb
+    check (jsonb_typeof(route_overrides) = 'object');
 
 
 -- ---------------------------------------------------------------------
@@ -1620,7 +1692,7 @@ declare
     'contact_email','contact_whatsapp','show_optional_fields','extra_questions','referral_options',
     'waitlist_enabled','waitlist_order','booking_enabled','booking_min_notice_hours',
     'booking_max_days_ahead','booking_auto_confirm','booking_max_pending_per_student',
-    'wa_templates','status_labels','cancellation_policy'];
+    'wa_templates','status_labels','cancellation_policy','route_entry_presets'];
   k text; q jsonb; v jsonb;
 begin
   perform public.sms__require_admin();
@@ -1660,6 +1732,15 @@ begin
           and (jsonb_typeof(v) <> 'object'
                or exists (select 1 from jsonb_each(case when jsonb_typeof(v) = 'object' then v else '{}'::jsonb end) x
                           where jsonb_typeof(x.value) <> 'string' or char_length(x.value #>> '{}') > 800)) then
+      raise exception 'invalid_setting:%', k using errcode = '22023';
+    elsif k = 'route_entry_presets'
+          and (case when jsonb_typeof(v) = 'array' then jsonb_array_length(v) > 12
+                      or exists (select 1 from jsonb_array_elements(v) o
+                                 where jsonb_typeof(o) <> 'object'
+                                    or char_length(coalesce(o->>'label', '')) not between 1 and 40
+                                    or coalesce(o->>'step', '') !~ '^[0-9]{1,2}$'
+                                    or (o->>'step')::int not between 1 and 99)
+                   else true end) then
       raise exception 'invalid_setting:%', k using errcode = '22023';
     elsif k = 'cancellation_policy' and (jsonb_typeof(v) <> 'string' or char_length(v #>> '{}') > 600) then
       raise exception 'invalid_setting:%', k using errcode = '22023';
@@ -1851,6 +1932,10 @@ begin
                           from public.sms_consents c where c.student_id = p_id), '[]'::jsonb),
     'bookings', coalesce((select jsonb_agg(to_jsonb(b) order by b.starts_at) from public.sms_bookings b where b.student_id = p_id), '[]'::jsonb),
     'progress', coalesce((select jsonb_agg(to_jsonb(pr) order by pr.step_no) from public.sms_progress pr where pr.student_id = p_id), '[]'::jsonb),
+    'class_schedules', coalesce((select jsonb_agg(to_jsonb(x) order by x.created_at) from public.sms_class_schedules x where x.student_id = p_id), '[]'::jsonb),
+    'class_notes', coalesce((select jsonb_agg(to_jsonb(x) - 'updated_by' order by x.updated_at) from public.sms_class_notes x where x.student_id = p_id), '[]'::jsonb),
+    'route_items_done', coalesce((select jsonb_agg(jsonb_build_object('step_no', i.step_no, 'item', i.text, 'done_at', ip.done_at) order by i.step_no, i.sort)
+                          from public.sms_item_progress ip join public.sms_step_items i on i.id = ip.item_id where ip.student_id = p_id), '[]'::jsonb),
     'assessments', coalesce((select jsonb_agg(to_jsonb(a) order by a.assessed_on) from public.sms_assessments a where a.student_id = p_id), '[]'::jsonb),
     'tasks', coalesce((select jsonb_agg(to_jsonb(t) order by t.due_at) from public.sms_tasks t where t.student_id = p_id), '[]'::jsonb),
     'access_codes', coalesce((select jsonb_agg(jsonb_build_object('code', c.code, 'program', c.tier, 'valid_until', c.valid_until,
@@ -1898,6 +1983,9 @@ begin
   update public.sms_bookings set student_message = null, meeting_url = null where student_id = p_id;
   update public.sms_payments set notes = null where student_id = p_id;
   update public.sms_progress set notes = null where student_id = p_id;
+  update public.sms_class_notes set plan = null, covered = null, homework = null, note = null where student_id = p_id;
+  update public.sms_class_schedules set active = false, meeting_url = null,
+         valid_until = greatest(valid_from - 1, current_date - 1) where student_id = p_id and active;
   update public.sms_submissions set first_name = null, result = null where student_id = p_id;
   delete from public.sms_activity where student_id = p_id and kind in ('note','contact','intake','follow_up');
   update public.sms_notifications set title = 'Registro eliminado', body = null where student_id = p_id;
@@ -1942,6 +2030,12 @@ begin
   update public.sms_outbox set student_id = p_keep where student_id = p_drop;
   update public.sms_access_codes set student_id = p_keep where student_id = p_drop;
   update public.sms_journal_messages set student_id = p_keep where student_id = p_drop;
+  update public.sms_class_schedules set student_id = p_keep where student_id = p_drop;
+  update public.sms_class_notes set student_id = p_keep where student_id = p_drop;
+  insert into public.sms_item_progress (student_id, item_id, done_at)
+    select p_keep, item_id, done_at from public.sms_item_progress where student_id = p_drop
+  on conflict (student_id, item_id) do nothing;
+  delete from public.sms_item_progress where student_id = p_drop;
   insert into public.sms_journal_visits (student_id, day, first_at, last_at, sessions, active_seconds)
     select p_keep, day, first_at, last_at, sessions, active_seconds from public.sms_journal_visits where student_id = p_drop
   on conflict (student_id, day) do update set
@@ -1977,6 +2071,7 @@ begin
     comments = coalesce(comments, d.comments), professional_goals = coalesce(professional_goals, d.professional_goals),
     referral_source = coalesce(referral_source, d.referral_source),
     plan_id = coalesce(plan_id, d.plan_id),
+    route_entry_step = coalesce(route_entry_step, d.route_entry_step),
     status = case when 'active' in (k.status, d.status) then 'active' else k.status end,
     created_at = least(created_at, d.created_at),
     needs_review = false
@@ -2149,7 +2244,7 @@ declare out jsonb;
 begin
   perform public.sms__require_admin();
   select jsonb_build_object(
-    'format', 'profgermandario-sms-backup', 'version', '1.4', 'exported_at', now(),
+    'format', 'profgermandario-sms-backup', 'version', '1.5', 'exported_at', now(),
     'settings',           (select data from public.sms_settings where id = 1),
     'staff',              coalesce((select jsonb_agg(to_jsonb(x)) from public.sms_staff x), '[]'),
     'staff_invites',      coalesce((select jsonb_agg(to_jsonb(x)) from public.sms_staff_invites x), '[]'),
@@ -2175,7 +2270,11 @@ begin
     'journal_texts',      coalesce((select jsonb_agg(to_jsonb(x)) from public.sms_journal_texts x), '[]'),
     'journal_reports',    coalesce((select jsonb_agg(to_jsonb(x)) from public.sms_journal_reports x), '[]'),
     'journal_messages',   coalesce((select jsonb_agg(to_jsonb(x)) from public.sms_journal_messages x), '[]'),
-    'journal_visits',     coalesce((select jsonb_agg(to_jsonb(x)) from public.sms_journal_visits x), '[]')
+    'journal_visits',     coalesce((select jsonb_agg(to_jsonb(x)) from public.sms_journal_visits x), '[]'),
+    'class_schedules',    coalesce((select jsonb_agg(to_jsonb(x)) from public.sms_class_schedules x), '[]'),
+    'class_notes',        coalesce((select jsonb_agg(to_jsonb(x)) from public.sms_class_notes x), '[]'),
+    'step_items',         coalesce((select jsonb_agg(to_jsonb(x)) from public.sms_step_items x), '[]'),
+    'item_progress',      coalesce((select jsonb_agg(to_jsonb(x)) from public.sms_item_progress x), '[]')
   ) into out;
   insert into public.sms_activity (kind, summary, data)
   values ('export', 'Respaldo completo descargado', jsonb_build_object('entity', 'backup'));
@@ -2705,6 +2804,128 @@ end $$;
 
 
 -- ---------------------------------------------------------------------
+-- 8c. CALENDARIO DE CLASES (v1.5)
+-- ---------------------------------------------------------------------
+-- Crea las sesiones de un horario semanal hasta p_until (sin duplicar,
+-- respetando días bloqueados y sin cruzarse con otras sesiones).
+create or replace function public.sms__class_generate(p_schedule uuid, p_until date)
+returns jsonb
+language plpgsql volatile security definer set search_path = public, pg_temp as $$
+declare
+  sc       public.sms_class_schedules%rowtype;
+  tz       text := coalesce(public.sms__settings()->>'timezone', 'America/Bogota');
+  v_today  date := (now() at time zone coalesce(public.sms__settings()->>'timezone', 'America/Bogota'))::date;
+  v_from   date; v_to date; d date;
+  v_start  timestamptz; v_end timestamptz; v_endt time;
+  n        int := 0;
+  skipped  jsonb := '[]'::jsonb;
+begin
+  select * into sc from public.sms_class_schedules where id = p_schedule;
+  if not found then raise exception 'not_found' using errcode = 'P0002'; end if;
+  if not sc.active then return jsonb_build_object('created', 0, 'skipped', skipped); end if;
+  v_from := greatest(sc.valid_from, v_today);
+  v_to := least(coalesce(sc.valid_until, 'infinity'::date), coalesce(p_until, v_today + 56), v_today + 370);
+  v_endt := sc.start_time + make_interval(mins => sc.minutes);
+  d := v_from + ((sc.weekday - extract(isodow from v_from)::int + 7) % 7);
+  -- Una sola nota en el historial por lote (no una por sesión) y sin mensajes de confirmación.
+  perform set_config('sms.quiet', 'on', true);
+  while d <= v_to loop
+    v_start := (d + sc.start_time) at time zone tz;
+    v_end := v_start + make_interval(mins => sc.minutes);
+    if v_start > now() and not exists (
+         select 1 from public.sms_bookings b where b.schedule_id = sc.id and b.schedule_date = d) then
+      if exists (select 1 from public.sms_availability_exceptions e
+                  where e.on_date = d and e.kind = 'block'
+                    and (e.start_time is null or (e.start_time < v_endt and e.end_time > sc.start_time))) then
+        skipped := skipped || jsonb_build_object('date', d, 'starts_at', v_start, 'reason', 'blocked');
+      else
+        begin
+          insert into public.sms_bookings (student_id, starts_at, ends_at, status, session_type, channel, meeting_url,
+                                           origin, schedule_id, schedule_date)
+          values (sc.student_id, v_start, v_end, 'confirmed',
+                  coalesce((select code from public.sms_session_types where code = 'class'), 'other'),
+                  sc.channel, sc.meeting_url, 'admin', sc.id, d);
+          n := n + 1;
+        exception when exclusion_violation then
+          skipped := skipped || jsonb_build_object('date', d, 'starts_at', v_start, 'reason', 'overlap',
+            'with', (select s.full_name from public.sms_bookings b join public.sms_students s on s.id = b.student_id
+                      where b.status in ('requested','confirmed') and tstzrange(b.starts_at, b.ends_at, '[)') && tstzrange(v_start, v_end, '[)')
+                      limit 1));
+        end;
+      end if;
+    end if;
+    d := d + 7;
+  end loop;
+  perform set_config('sms.quiet', 'off', true);
+  update public.sms_class_schedules set generated_until = greatest(coalesce(generated_until, v_to), v_to) where id = sc.id;
+  if n > 0 then
+    insert into public.sms_activity (student_id, kind, summary, data)
+    values (sc.student_id, 'booking',
+            'Clases semanales agendadas: ' || n || ' · ' ||
+            (array['lunes','martes','miércoles','jueves','viernes','sábado','domingo'])[sc.weekday] || ' ' || to_char(sc.start_time, 'HH24:MI'),
+            jsonb_build_object('schedule_id', sc.id, 'created', n, 'until', v_to));
+  end if;
+  return jsonb_build_object('created', n, 'skipped', skipped);
+end $$;
+
+create or replace function public.sms_class_generate(p_schedule uuid, p_until date default null)
+returns jsonb
+language plpgsql volatile security definer set search_path = public, pg_temp as $$
+begin
+  perform public.sms__require_staff();
+  return public.sms__class_generate(p_schedule, p_until);
+end $$;
+
+-- Mantiene siempre 8 semanas agendadas de cada horario activo (lo llama el panel).
+create or replace function public.sms_class_extend()
+returns int
+language plpgsql volatile security definer set search_path = public, pg_temp as $$
+declare
+  r record; n int := 0;
+  v_today date := (now() at time zone coalesce(public.sms__settings()->>'timezone', 'America/Bogota'))::date;
+begin
+  perform public.sms__require_staff();
+  for r in select id from public.sms_class_schedules
+            where active and (valid_until is null or valid_until >= v_today)
+              and (generated_until is null or generated_until < v_today + 42) loop
+    n := n + coalesce((public.sms__class_generate(r.id, v_today + 56)->>'created')::int, 0);
+  end loop;
+  return n;
+end $$;
+
+-- Detiene un horario desde una fecha: cancela sus sesiones futuras sin enviar
+-- un aviso por cada una (se avisa a la persona una sola vez, a mano).
+create or replace function public.sms_class_stop(p_schedule uuid, p_from date default null)
+returns jsonb
+language plpgsql volatile security definer set search_path = public, pg_temp as $$
+declare
+  sc public.sms_class_schedules%rowtype;
+  tz text := coalesce(public.sms__settings()->>'timezone', 'America/Bogota');
+  v_from date := coalesce(p_from, (now() at time zone coalesce(public.sms__settings()->>'timezone', 'America/Bogota'))::date);
+  n int;
+begin
+  perform public.sms__require_staff();
+  select * into sc from public.sms_class_schedules where id = p_schedule for update;
+  if not found then raise exception 'not_found' using errcode = 'P0002'; end if;
+  perform set_config('sms.quiet', 'on', true);
+  update public.sms_bookings set status = 'cancelled', cancel_reason = 'Horario semanal detenido'
+   where schedule_id = sc.id and status in ('requested','confirmed')
+     and (starts_at at time zone tz)::date >= v_from and starts_at > now();
+  get diagnostics n = row_count;
+  perform set_config('sms.quiet', 'off', true);
+  update public.sms_class_schedules
+     set active = false, valid_until = greatest(valid_from - 1, v_from - 1)
+   where id = sc.id;
+  insert into public.sms_activity (student_id, kind, summary, data)
+  values (sc.student_id, 'booking',
+          'Horario semanal detenido (' || (array['lunes','martes','miércoles','jueves','viernes','sábado','domingo'])[sc.weekday]
+          || ' ' || to_char(sc.start_time, 'HH24:MI') || '): ' || n || ' sesión(es) futuras canceladas',
+          jsonb_build_object('schedule_id', sc.id, 'cancelled', n, 'from', v_from));
+  return jsonb_build_object('cancelled', n);
+end $$;
+
+
+-- ---------------------------------------------------------------------
 -- 9. TRIGGERS: fechas automáticas e historial de actividad (auditoría)
 -- ---------------------------------------------------------------------
 create or replace function public.sms__touch() returns trigger
@@ -2716,7 +2937,7 @@ end $$;
 
 do $$ declare t text; begin
   foreach t in array array['sms_plans','sms_students','sms_leads','sms_availability_rules','sms_bookings','sms_payments','sms_progress','sms_tasks',
-                            'sms_access_codes','sms_journal'] loop
+                            'sms_access_codes','sms_journal','sms_class_schedules','sms_class_notes'] loop
     execute format('drop trigger if exists %I on public.%I', t || '_touch', t);
     execute format('create trigger %I before update on public.%I for each row execute function public.sms__touch()', t || '_touch', t);
   end loop;
@@ -2814,7 +3035,19 @@ create trigger sms_bookings_before before update on public.sms_bookings
 
 create or replace function public.sms__booking_after() returns trigger
 language plpgsql security definer set search_path = public, pg_temp as $$
+declare
+  -- Modo silencioso (v1.5): los lotes de clases semanales escriben una sola
+  -- nota en el historial y no preparan un mensaje por cada sesión.
+  v_quiet boolean := coalesce(current_setting('sms.quiet', true), '') = 'on';
 begin
+  if v_quiet then
+    if new.status = 'confirmed' and (tg_op = 'INSERT' or old.status is distinct from 'confirmed') then
+      update public.sms_leads set status = 'booking_confirmed'
+       where student_id = new.student_id
+         and status in ('new','contact_pending','contacted','awaiting_response','waitlist','invitation_sent','booking_requested');
+    end if;
+    return null;
+  end if;
   if tg_op = 'INSERT' then
     insert into public.sms_activity (student_id, lead_id, booking_id, kind, summary, data)
     values (new.student_id, new.lead_id, new.id, 'booking',
@@ -3031,7 +3264,8 @@ do $$ declare t text; begin
     'sms_leads','sms_consents','sms_submissions','sms_rate_events','sms_journey_steps','sms_progress',
     'sms_availability_rules','sms_availability_exceptions','sms_bookings','sms_payments','sms_activity','sms_notifications',
     'sms_session_types','sms_tasks','sms_assessments','sms_outbox',
-    'sms_access_codes','sms_access_devices','sms_journal','sms_journal_texts','sms_journal_reports','sms_journal_messages','sms_journal_visits'] loop
+    'sms_access_codes','sms_access_devices','sms_journal','sms_journal_texts','sms_journal_reports','sms_journal_messages','sms_journal_visits',
+    'sms_class_schedules','sms_class_notes','sms_step_items','sms_item_progress'] loop
     execute format('alter table public.%I enable row level security', t);
   end loop;
 end $$;
@@ -3045,20 +3279,26 @@ end $$;
 
 -- Lectura para todo el equipo; escritura para el equipo; borrado solo admin.
 do $$ declare t text; begin
-  foreach t in array array['sms_students','sms_leads','sms_bookings','sms_progress','sms_notifications','sms_tasks','sms_assessments'] loop
+  foreach t in array array['sms_students','sms_leads','sms_bookings','sms_progress','sms_notifications','sms_tasks','sms_assessments',
+                           'sms_class_schedules','sms_class_notes'] loop
     execute format('create policy %I on public.%I for select to authenticated using ((select public.sms_is_staff()))', t || '_sel', t);
     execute format('create policy %I on public.%I for insert to authenticated with check ((select public.sms_is_staff()))', t || '_ins', t);
     execute format('create policy %I on public.%I for update to authenticated using ((select public.sms_is_staff())) with check ((select public.sms_is_staff()))', t || '_upd', t);
     execute format('create policy %I on public.%I for delete to authenticated using ((select public.sms_is_admin()))', t || '_del', t);
   end loop;
   -- Catálogos: lectura del equipo, escritura solo admin.
-  foreach t in array array['sms_plans','sms_journey_steps','sms_availability_rules','sms_availability_exceptions','sms_session_types'] loop
+  foreach t in array array['sms_plans','sms_journey_steps','sms_availability_rules','sms_availability_exceptions','sms_session_types',
+                           'sms_step_items'] loop
     execute format('create policy %I on public.%I for select to authenticated using ((select public.sms_is_staff()))', t || '_sel', t);
     execute format('create policy %I on public.%I for insert to authenticated with check ((select public.sms_is_admin()))', t || '_ins', t);
     execute format('create policy %I on public.%I for update to authenticated using ((select public.sms_is_admin())) with check ((select public.sms_is_admin()))', t || '_upd', t);
     execute format('create policy %I on public.%I for delete to authenticated using ((select public.sms_is_admin()))', t || '_del', t);
   end loop;
 end $$;
+
+-- Puntos logrados de cada estudiante: el equipo marca y desmarca (v1.5).
+create policy sms_item_progress_staff on public.sms_item_progress for all to authenticated
+  using ((select public.sms_is_staff())) with check ((select public.sms_is_staff()));
 
 -- Pagos: solo owner/admin.
 create policy sms_payments_admin on public.sms_payments for all to authenticated
@@ -3183,6 +3423,9 @@ grant execute on function public.sms_journal_overview()         to authenticated
 grant execute on function public.sms_journal_board(int)         to authenticated;
 grant execute on function public.sms_journal_message_send(uuid, text) to authenticated;
 grant execute on function public.sms_journal_message_withdraw(uuid) to authenticated;
+grant execute on function public.sms_class_generate(uuid, date) to authenticated;
+grant execute on function public.sms_class_extend()             to authenticated;
+grant execute on function public.sms_class_stop(uuid, date)     to authenticated;
 
 
 -- ---------------------------------------------------------------------

@@ -80,6 +80,7 @@ export async function render(el, params, ctx) {
           ${stu.whatsapp ? html`<a class="btn btn-soft btn-sm" href="tel:${stu.whatsapp}">Llamar</a>` : ""}
           <button class="btn btn-soft btn-sm" type="button" data-act="contact">Registrar contacto</button>
           <button class="btn btn-dark btn-sm" type="button" data-goto="journal">🔑 Acceso al journal</button>
+          ${["active", "paused"].includes(stu.status) ? html`<a class="btn btn-soft btn-sm" href="#/clases?t=seg&s=${stu.id}">📅 Seguimiento y clases</a>` : ""}
         </div>
       </div>
       ${data.dup ? html`<div class="form-alert info" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">
@@ -481,6 +482,7 @@ export async function render(el, params, ctx) {
     </section>
     <section class="panel">
       <h2>Ruta de aprendizaje <span class="spacer"></span><span class="small muted">${done} de ${steps.length} pasos</span></h2>
+      ${["active", "paused"].includes(stu.status) ? html`<p class="small" style="margin:-4px 0 10px">Punto de entrada por nivel, puntos de cada paso y lo que le falta: <a href="#/clases?t=seg&s=${stu.id}&st=check">abrir su checklist en Clases</a>.</p>` : ""}
       <div class="progress-bar" style="margin-bottom:14px"><i style="width:${steps.length ? (100 * done / steps.length).toFixed(1) : 0}%"></i></div>
       <div class="steps">${steps.map((st) => {
         const p = map[st.step_no] || {};

@@ -6,6 +6,7 @@ import { $, html, raw, mount, toast } from "../../ui.js";
 import { S, d, dt, isOverdue } from "../state.js";
 import { badge, exportCSV, safeTerm, selectOptions, openDialog, userError, apiErrorText } from "../widgets.js";
 import { accessState, mainCode, presence, todayKey, TIERS, giveAccess, openCodeFor, renewFor } from "./journal.js";
+import { analyze, entryLabel } from "../tracking.js";
 
 const PAGE = 50;
 
@@ -54,6 +55,7 @@ export async function render(el, params, ctx) {
       <input class="input search" name="q" type="search" placeholder="Buscar por nombre o correo" aria-label="Buscar">
       <select class="input" name="plan" aria-label="Plan">${selectOptions(S.plans.map((p) => ({ value: p.id, label: p.name })), "", { empty: "Todos los planes" })}</select>
       <select class="input" name="sort" aria-label="Ordenar">${selectOptions([{ value: "recent", label: "Actividad reciente" }, { value: "name", label: "Nombre" }, { value: "renewal", label: "Próxima renovación" }], "recent")}</select>
+      <a class="btn btn-soft" href="#/clases?t=seg">📅 Clases y seguimiento</a>
       <button class="btn btn-soft" type="button" id="csv">Exportar CSV</button>
       ${S.isAdmin ? html`<button class="btn btn-dark" type="button" id="give-access">🔑 Crear código</button>` : ""}
       <button class="btn btn-primary" type="button" id="new">Nuevo estudiante</button>
@@ -76,7 +78,7 @@ export async function render(el, params, ctx) {
     const row = e.target.closest(".row.clickable");
     if (row && !e.target.closest("a,button")) location.hash = row.dataset.href;
   });
-  let codesBy = {}, journalBy = {}, seenOrder = null;
+  let codesBy = {}, journalBy = {}, seenOrder = null, routeBy = {}, stepItems = null;
   async function idsForFilter() {
     if (f.f === "journal") {
       const j = await q((c) => c.from("sms_journal").select("student_id,last_seen_at").eq("sharing", true).order("last_seen_at", { ascending: false, nullsFirst: false }).limit(1000)).catch(() => []);
@@ -102,6 +104,23 @@ export async function render(el, params, ctx) {
     ]);
     ids.forEach((id) => { codesBy[id] = codes.filter((x) => x.student_id === id); });
     js.forEach((x) => { journalBy[x.student_id] = x; });
+    // v1.5: avance según la ruta de cada estudiante (punto de entrada + puntos por paso)
+    try {
+      if (!stepItems) stepItems = await q((c) => c.from("sms_step_items").select("id,step_no,text").eq("active", true));
+      const [prog, done] = await Promise.all([
+        q((c) => c.from("sms_progress").select("student_id,step_no,status").in("student_id", ids)),
+        q((c) => c.from("sms_item_progress").select("student_id,item_id").in("student_id", ids))
+      ]);
+      const act = S.steps.filter((x) => x.active).sort((a, b) => a.step_no - b.step_no);
+      const itemsBy = {};
+      stepItems.forEach((it) => { (itemsBy[it.step_no] = itemsBy[it.step_no] || []).push(it); });
+      list.forEach((r) => {
+        const pm = {};
+        prog.filter((x) => x.student_id === r.id).forEach((x) => { pm[x.step_no] = x; });
+        const dn = new Set(done.filter((x) => x.student_id === r.id).map((x) => x.item_id));
+        routeBy[r.id] = { ...analyze(r, act, pm, itemsBy, dn), entry: entryLabel(r, act, S.settings) };
+      });
+    } catch (e) { /* SQL v1.5 pendiente: se muestra el conteo simple */ }
   }
   const access = (r) => {
     const p = presence(journalBy[r.id]);
@@ -130,8 +149,11 @@ export async function render(el, params, ctx) {
         ${badge("student", r.status)}
         ${accessCell(r)}
         <span><span class="cell-label">Plan:</span>${r.plan_name || "—"}${r.plan_renews_at ? html`<span class="sub ${isOverdue(r.plan_renews_at + "T23:59:59") ? "overdue" : ""}">Renueva ${d(r.plan_renews_at + "T12:00:00")}</span>` : ""}</span>
-        <span><span class="cell-label">Ruta:</span>${r.steps_completed}/${steps} pasos
-          <span class="progress-bar" style="display:block;margin-top:4px;max-width:160px"><i style="width:${steps ? (100 * r.steps_completed / steps).toFixed(0) : 0}%"></i></span></span>
+        ${routeBy[r.id] ? html`<span><span class="cell-label">Ruta:</span><b>${routeBy[r.id].pct}%</b> · ${routeBy[r.id].cur ? "va en el paso " + routeBy[r.id].cur.step_no : "completa"}
+          <span class="progress-bar" style="display:block;margin-top:4px;max-width:160px"><i style="width:${routeBy[r.id].pct}%"></i></span>
+          <span class="sub">Entró ${routeBy[r.id].entry}${routeBy[r.id].gaps.length ? " · " + routeBy[r.id].gaps.length + " pendientes atrás" : ""}</span></span>`
+        : html`<span><span class="cell-label">Ruta:</span>${r.steps_completed}/${steps} pasos
+          <span class="progress-bar" style="display:block;margin-top:4px;max-width:160px"><i style="width:${steps ? (100 * r.steps_completed / steps).toFixed(0) : 0}%"></i></span></span>`}
         <span><span class="cell-label">Próxima:</span>${r.next_session_at ? dt(r.next_session_at) : "—"}</span>
       </div>`)}
       ${res.length === PAGE ? html`<button class="more" type="button" id="more">Cargar más</button>` : ""}`

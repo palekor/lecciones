@@ -14,6 +14,7 @@ const ICONS = {
   lista: '<path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1"/><circle cx="3.5" cy="12" r="1"/><circle cx="3.5" cy="18" r="1"/>',
   estudiantes: '<path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/>',
   agenda: '<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/>',
+  clases: '<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/><path d="M8.5 15l2.2 2.2 4.8-4.8"/>',
   pagos: '<rect x="2" y="6" width="20" height="13" rx="2"/><path d="M2 10h20M6 15h4"/>',
   tareas: '<path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>',
   mensajes: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
@@ -30,6 +31,7 @@ const ROUTES = {
   estudiantes: { title: "Estudiantes",      load: () => import("./views/students.js") },
   persona:     { title: "Ficha",            load: () => import("./views/person.js") },
   journal:     { title: "Journal",          load: () => import("./views/journalboard.js") },
+  clases:      { title: "Clases",           load: () => import("./views/clases.js") },
   agenda:      { title: "Agenda",           load: () => import("./views/agenda.js") },
   tareas:      { title: "Tareas",           load: () => import("./views/tasks.js") },
   mensajes:    { title: "Mensajes",         load: () => import("./views/messages.js") },
@@ -37,9 +39,9 @@ const ROUTES = {
   pagos:       { title: "Pagos",            load: () => import("./views/payments.js"), admin: true },
   ajustes:     { title: "Ajustes",          load: () => import("./views/settings.js") }
 };
-const NAV = ["inicio", "leads", "lista", "estudiantes", "journal", "agenda", "tareas", "mensajes", "pagos", "ajustes"];
-const TABBAR = ["inicio", "leads", "agenda", "estudiantes", "mas"];
-const MORE = ["journal", "lista", "tareas", "mensajes", "pagos", "ajustes"];
+const NAV = ["inicio", "leads", "lista", "estudiantes", "clases", "journal", "agenda", "tareas", "mensajes", "pagos", "ajustes"];
+const TABBAR = ["inicio", "clases", "estudiantes", "leads", "mas"];
+const MORE = ["agenda", "journal", "lista", "tareas", "mensajes", "pagos", "ajustes"];
 
 function renderMore(el) {
   mount(el, html`<nav class="more-menu" aria-label="Más secciones">${MORE.filter((k) => !ROUTES[k].admin || S.isAdmin).map((k) => html`
@@ -141,7 +143,7 @@ async function refreshCounts() {
     const [d, jo] = await Promise.all([rpc("sms_dashboard"), rpc("sms_journal_overview").catch(() => null)]);
     counts = { leads: (d.pipeline && d.pipeline.new) || 0, agenda: d.pending_bookings || 0, lista: d.waitlist || 0,
                tareas: d.tasks_overdue || 0, mensajes: d.outbox_pending || 0, journal: (jo && jo.texts_pending) || 0 };
-    counts.mas = counts.journal + counts.lista + counts.tareas + counts.mensajes;
+    counts.mas = counts.agenda + counts.journal + counts.lista + counts.tareas + counts.mensajes;
     setBell(d.unread_notifications || 0);
     renderNav(currentRoute().name);
   } catch (e) { /* sin bloqueo */ }
@@ -249,6 +251,11 @@ async function schemaCheck() {
     detail = e.message || "";
     state = /schema cache|does not exist|Could not find|PGRST20[25]|42883/i.test(detail) ? "old" : "ok";
   }
+  // v1.5: calendario de clases
+  if (state === "ok") {
+    try { await q((c) => c.from("sms_class_schedules").select("id").limit(1)); }
+    catch (e) { if (/schema cache|does not exist|Could not find|PGRST20[25]|42P01/i.test(e.message || "")) state = "old15"; }
+  }
   const old = $("#schema-banner");
   if (old) old.remove();
   if (state === "ok") return;
@@ -256,7 +263,7 @@ async function schemaCheck() {
   b.id = "schema-banner";
   b.className = "form-alert err";
   b.style.cssText = "margin:12px 16px 0;display:block";
-  mount(b, html`<b>Falta actualizar la base de datos.</b> Journal, códigos de acceso, mensajes y entradas no funcionan hasta que
+  mount(b, html`<b>Falta actualizar la base de datos.</b> ${state === "old15" ? "El calendario de Clases (horarios semanales, notas y puntos de la ruta) no funciona" : "Journal, códigos de acceso, mensajes y entradas no funcionan"} hasta que
     ejecutes en Supabase el archivo <code>001_sistema_estudiantes.sql</code> (SQL Editor → pegar → «Run without RLS»). No borra nada.
     <a class="btn btn-soft btn-sm" style="margin-left:8px" href="https://supabase.com/dashboard/project/bbrdmddytqvwpbuuaqsc/sql/new" target="_blank" rel="noopener">Abrir SQL Editor</a>`);
   const main = document.querySelector(".main");

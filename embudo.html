@@ -1,788 +1,868 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Executive English Transformation · 12 semanas 1 a 1 | Prof Germandario</title>
-  <meta name="description" content="Coaching ejecutivo de inglés 1 a 1 para profesionales hispanohablantes. Transformación de 12 semanas con progreso medido clase a clase. Empieza con el Sistema Automático por USD 27." />
-  <meta name="robots" content="index, follow" />
-  <meta name="theme-color" content="#140E1A" />
-  <link rel="canonical" href="https://palekor.github.io/lecciones/embudo.html" />
-  <link rel="icon" href="profgermandario-logo-clean.png" />
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ProfGermandario · Habla inglés con autoridad</title>
+<meta name="description" content="Coaching ejecutivo de inglés 1 a 1 para profesionales hispanohablantes. Deja de congelarte y habla con autoridad.">
+<meta name="theme-color" content="#07060b">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;1,9..144,400&family=Figtree:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#07060b; --bg2:#0e0c16; --card:#14111f; --line:rgba(255,255,255,.08);
+  --ink:#f3eee6; --mute:#a59fb4;
+  --gold:#f5b942; --fire:#ff8a3d; --violet:#8b5cf6; --coral:#ff6b6b;
+  --grad:linear-gradient(100deg,var(--gold),var(--fire) 45%,var(--coral) 75%,var(--violet));
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font-family:Figtree,system-ui,sans-serif;overflow-x:hidden;line-height:1.5}
+a{color:inherit;text-decoration:none}
+::selection{background:var(--gold);color:#000}
 
-  <meta property="og:type" content="website" />
-  <meta property="og:site_name" content="Prof Germandario" />
-  <meta property="og:title" content="Executive English Transformation · 12 semanas 1 a 1 | Prof Germandario" />
-  <meta property="og:description" content="Piensa en inglés. No sobre el inglés. Coaching 1 a 1 para profesionales, con progreso medido semana a semana." />
-  <meta property="og:image" content="https://palekor.github.io/lecciones/profgermandario-logo-clean.png" />
-  <meta property="og:url" content="https://palekor.github.io/lecciones/embudo.html" />
-  <meta property="og:locale" content="es_CO" />
-  <meta name="twitter:card" content="summary_large_image" />
+/* grain */
+.grain{position:fixed;inset:-50%;pointer-events:none;z-index:100;opacity:.05;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation:grain 1s steps(4) infinite}
+@keyframes grain{0%{transform:translate(0,0)}25%{transform:translate(-3%,2%)}50%{transform:translate(2%,-3%)}75%{transform:translate(-2%,-1%)}100%{transform:translate(0,0)}}
 
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "Service",
-    "serviceType": "Coaching ejecutivo de inglés 1 a 1",
-    "name": "Executive English Transformation",
-    "provider": {"@type": "Person", "name": "Germandario Palekor", "alternateName": "Prof Germandario"},
-    "areaServed": "Latinoamérica y Estados Unidos",
-    "url": "https://palekor.github.io/lecciones/embudo.html",
-    "hasOfferCatalog": {
-      "@type": "OfferCatalog",
-      "name": "Inversión",
-      "itemListElement": [
-        {"@type": "Offer", "name": "Sistema Automático", "price": "27", "priceCurrency": "USD"},
-        {"@type": "Offer", "name": "Membresía App (mensual)", "price": "19", "priceCurrency": "USD"},
-        {"@type": "Offer", "name": "Transformation 12 semanas · 3 h/semana (contado, precio fundador)", "price": "1397", "priceCurrency": "USD"},
-        {"@type": "Offer", "name": "Transformation Intensive 12 semanas · 6 h/semana (contado, precio fundador)", "price": "2547", "priceCurrency": "USD"},
-        {"@type": "Offer", "name": "Sesión 1 a 1", "price": "65", "priceCurrency": "USD"}
-      ]
-    }
-  }
-  </script>
+/* nav */
+nav{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;justify-content:space-between;align-items:center;
+  padding:16px clamp(18px,4vw,48px);transition:background .4s,backdrop-filter .4s,border-color .4s;border-bottom:1px solid transparent}
+nav.solid{background:rgba(7,6,11,.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-color:var(--line)}
+.logo{font-family:Cinzel,serif;font-weight:700;letter-spacing:.18em;font-size:13px}
+.logo b{color:var(--gold)}
+.nav-cta{font-size:13px;font-weight:700;padding:10px 18px;border-radius:99px;border:1px solid rgba(245,185,66,.5);color:var(--gold)}
 
-  <script>
-    /* Tema: usa el que elegiste aquí; si no, el de la app Fluency OS; si no, oscuro (igual que la app). */
-    (function(){
-      var t = null;
-      try { t = localStorage.getItem('pg_embudo_theme'); } catch(e){}
-      if(!t){ try { var st = JSON.parse(localStorage.getItem('qkesl_state_v1') || 'null'); if(st && st.theme) t = st.theme; } catch(e){} }
-      document.documentElement.dataset.theme = t === 'light' ? 'light' : 'dark';
-    })();
-  </script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..600&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet" />
+/* buttons */
+.btn{position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;gap:10px;
+  padding:17px 30px;border-radius:99px;font-weight:800;font-size:16px;letter-spacing:.01em;cursor:pointer;border:0;
+  transition:transform .25s cubic-bezier(.2,.9,.3,1.4),box-shadow .3s}
+.btn:active{transform:scale(.96)}
+.btn.primary{background:var(--grad);color:#120c02;box-shadow:0 10px 40px -10px rgba(255,138,61,.7)}
+.btn.primary:hover{transform:translateY(-2px);box-shadow:0 18px 50px -10px rgba(255,138,61,.9)}
+.btn.ghost{background:rgba(255,255,255,.04);color:var(--ink);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(8px)}
+.btn .rip{position:absolute;border-radius:50%;transform:scale(0);background:rgba(255,255,255,.55);animation:rip .7s ease-out forwards;pointer-events:none}
+@keyframes rip{to{transform:scale(4);opacity:0}}
 
-  <style>
-    /* Tokens compartidos con Fluency OS (journal.html) */
-    :root{
-      --bg:#140E1A; --surface:#1C1524; --surface-2:#261D30; --line:rgba(243,237,226,.10); --line-strong:rgba(243,237,226,.22);
-      --text:#F3EDE2; --muted:#A89DB2; --faint:#6E6478;
-      --gold:#CFA85A; --gold-soft:rgba(207,168,90,.14); --on-gold:#1B1307;
-      --sage:#93B89C; --violet:#8A76C2;
-      --glow:rgba(207,168,90,.16);
-      --display:"Fraunces", Georgia, "Times New Roman", serif;
-      --body:"Figtree", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      --r-lg:22px; --r-md:14px; --r-sm:10px;
-      --max:1160px;
-      color-scheme:dark;
-    }
-    :root[data-theme="light"]{
-      --bg:#F6F2EA; --surface:#FFFDF9; --surface-2:#EFE8DC; --line:rgba(29,22,36,.10); --line-strong:rgba(29,22,36,.24);
-      --text:#1D1624; --muted:#655B6E; --faint:#9A90A2;
-      --gold:#94732C; --gold-soft:rgba(148,115,44,.12); --on-gold:#FFFDF9;
-      --sage:#4E7C59; --violet:#5E4A9A;
-      --glow:rgba(148,115,44,.12);
-      color-scheme:light;
-    }
-    *{box-sizing:border-box}
-    html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
-    body{margin:0;background:var(--bg);color:var(--text);font-family:var(--body);font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased;transition:background-color .25s,color .25s}
-    a{color:inherit}
-    img{max-width:100%;display:block}
-    button,input,select,textarea{font:inherit;color:inherit}
-    figure{margin:0}
-    :focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:6px}
-    .wrap{width:min(var(--max),calc(100% - 48px));margin-inline:auto}
-    section[id],#result{scroll-margin-top:84px}
+/* sections */
+section{position:relative}
+.wrap{width:min(1120px,100% - 40px);margin-inline:auto}
+.kicker{font-family:Cinzel,serif;font-size:12px;letter-spacing:.32em;text-transform:uppercase;color:var(--gold)}
+.h2{font-family:Fraunces,serif;font-weight:600;font-size:clamp(34px,6.4vw,76px);line-height:1.02;letter-spacing:-.02em}
+.h2 em{font-style:italic;font-weight:400;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{color:var(--mute);font-size:clamp(16px,2vw,19px);max-width:46ch}
 
-    /* Tipografía (misma escala de la app) */
-    h1,h2,h3{font-family:var(--display);margin:0;letter-spacing:-.015em}
-    h1{font-weight:400;font-size:clamp(44px,6.2vw,84px);line-height:1.04}
-    h2{font-weight:400;font-size:clamp(32px,4.2vw,54px);line-height:1.08}
-    h3{font-weight:500;font-size:clamp(21px,2vw,26px);line-height:1.2;letter-spacing:-.005em}
-    p{margin:0}
-    .lede{font-size:clamp(18px,1.6vw,20px);line-height:1.55;color:var(--muted);max-width:36em}
-    .fine{font-size:14px;line-height:1.55;color:var(--muted)}
-    .kicker{font-size:15px;color:var(--gold);font-weight:600;margin-bottom:14px}
+/* HERO */
+.hero{min-height:100svh;display:grid;place-items:center;overflow:hidden;isolation:isolate}
+#ink{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.hero::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(ellipse at 50% 120%,var(--bg) 20%,transparent 60%),linear-gradient(to bottom,transparent 70%,var(--bg))}
+.hero-inner{text-align:center;padding:110px 20px 80px;max-width:980px;position:relative}
+.hero-inner::before{content:"";position:absolute;inset:10% -10%;z-index:-1;background:radial-gradient(ellipse,rgba(7,6,11,.75),transparent 70%);pointer-events:none}
+.hero h1{font-family:Fraunces,serif;font-weight:600;font-size:clamp(46px,10.5vw,128px);line-height:.95;letter-spacing:-.035em;margin:22px 0 26px}
+.hero h1 .line2{display:block;font-style:italic;font-weight:400;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;min-height:1em}
+.hero .sub{font-size:clamp(17px,2.3vw,21px);color:#cfc8db;max-width:34ch;margin:0 auto 38px}
+.ctas{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.scroll-hint{position:absolute;bottom:26px;left:50%;transform:translateX(-50%);font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:var(--mute);display:flex;flex-direction:column;align-items:center;gap:10px}
+.scroll-hint i{width:1px;height:40px;background:linear-gradient(var(--gold),transparent);animation:drop 1.8s infinite}
+@keyframes drop{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+.scramble-char{color:var(--violet);opacity:.8}
 
-    /* Botones (iguales a la app) */
-    .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:12px 28px;text-align:center;line-height:1.25;border-radius:999px;background:var(--gold);color:var(--on-gold);font-weight:700;font-size:17px;text-decoration:none;border:0;cursor:pointer;transition:transform .15s ease,filter .15s}
-    .btn:hover{filter:brightness(1.06)}
-    .btn:active{transform:scale(.98)}
-    .btn-line{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:56px;padding:12px 24px;text-align:center;line-height:1.25;border-radius:999px;border:1px solid var(--line-strong);background:transparent;font-weight:600;font-size:16px;text-decoration:none;cursor:pointer;transition:border-color .15s,color .15s}
-    .btn-line:hover{border-color:var(--gold);color:var(--gold)}
-    .btn-line[disabled]{opacity:.4;cursor:not-allowed}
+/* word trail */
+.trail-word{position:fixed;z-index:40;pointer-events:none;font-family:Fraunces,serif;font-style:italic;font-weight:600;white-space:nowrap;
+  transform:translate(-50%,-50%);animation:trail 1.1s cubic-bezier(.2,.8,.2,1) forwards;text-shadow:0 0 24px currentColor}
+@keyframes trail{0%{opacity:0;transform:translate(-50%,-50%) scale(.4) rotate(var(--r))}15%{opacity:1}100%{opacity:0;transform:translate(-50%,-160%) scale(1.15) rotate(var(--r))}}
 
-    /* Barra superior (como la app) */
-    .topbar{position:sticky;top:0;z-index:40;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
-    .topbar .wrap{height:70px;display:flex;align-items:center;gap:20px}
-    .brand{display:flex;align-items:center;gap:10px;text-decoration:none;min-width:0}
-    .brand img{width:32px;height:32px;border-radius:50%;object-fit:cover;background:var(--surface-2)}
-    .brand b{font-family:var(--display);font-weight:500;font-size:18px;letter-spacing:.01em;white-space:nowrap}
-    .brand span{color:var(--muted);font-size:13px;white-space:nowrap}
-    .topbar nav{margin-left:auto;display:flex;align-items:center;gap:26px}
-    .topbar nav a{color:var(--muted);text-decoration:none;font-size:15px;font-weight:600}
-    .topbar nav a:hover{color:var(--text)}
-    .topbar .btn{min-height:44px;padding:0 20px;font-size:15px;color:var(--on-gold)}
-    .icon-btn{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;color:var(--muted);background:none;border:0;cursor:pointer}
-    .icon-btn:hover{background:var(--surface-2);color:var(--text)}
-    .icon-btn svg{width:20px;height:20px}
+/* PAIN — mask reveal */
+.pain{padding:clamp(100px,16vw,180px) 0}
+.pain .row{display:block;font-family:Fraunces,serif;font-weight:600;font-size:clamp(34px,7.6vw,96px);line-height:1.05;letter-spacing:-.025em;margin-bottom:clamp(28px,5vw,56px)}
+.mask{display:block;overflow:hidden;padding-bottom:.08em}
+.mask>span{display:block;transform:translateY(105%);clip-path:inset(0 0 100% 0);transition:transform 1s cubic-bezier(.16,1,.3,1),clip-path 1s cubic-bezier(.16,1,.3,1)}
+.mask.b>span{color:var(--coral);font-style:italic;font-weight:400;transition-delay:.18s}
+.row.in .mask>span{transform:none;clip-path:inset(0 0 0 0)}
+.pain .row:nth-child(2) .mask.b>span{color:var(--gold)}
+.pain .row:nth-child(3) .mask.b>span{color:var(--violet)}
 
-    /* Hero */
-    .hero{padding:96px 0 104px;background:radial-gradient(70% 80% at 85% 0%,var(--glow),transparent 70%),var(--bg)}
-    .hero-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:72px;align-items:end}
-    .hero-grid > *,.band-head > *,.apply > *,.result-grid > *{min-width:0}
-    .motto{font-family:var(--display);font-style:italic;color:var(--gold);font-size:21px;margin-bottom:26px}
-    .hero .lede{margin-top:26px}
-    .hero-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:38px}
-    .hero-facts{display:grid;grid-template-columns:repeat(3,1fr);margin-top:56px;border-top:1px solid var(--line)}
-    .hero-facts div{padding:20px 20px 0 0}
-    .hero-facts div + div{padding-left:24px;border-left:1px solid var(--line)}
-    .hero-facts strong{display:block;font-family:var(--display);font-weight:400;font-size:32px;color:var(--gold);line-height:1.1}
-    .hero-facts span{font-size:14px;color:var(--muted)}
+/* PROMISE — scroll text fill */
+.promise{padding:60px 0 clamp(100px,14vw,160px)}
+.fill-text{font-family:Fraunces,serif;font-weight:600;font-size:clamp(30px,5.6vw,68px);line-height:1.12;letter-spacing:-.02em;max-width:18ch}
+.fill-text .w{color:rgba(243,238,230,.13);transition:color .35s}
+.fill-text .w.on{color:var(--ink)}
+.fill-text .w.on.hl{color:var(--gold)}
 
-    /* Elemento firma: las 12 semanas */
-    .weeks{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:30px 28px 26px}
-    .weeks-title{font-family:var(--display);font-weight:500;font-size:22px}
-    .weeks-sub{font-size:14px;color:var(--muted);margin-top:6px}
-    .bars{display:grid;grid-template-columns:repeat(12,1fr);gap:8px;align-items:end;height:250px;margin-top:28px;border-bottom:1px solid var(--line)}
-    .bar{border-radius:6px 6px 0 0;background:linear-gradient(180deg,var(--gold),color-mix(in srgb,var(--gold) 22%,transparent));transform-origin:bottom;animation:grow .9s cubic-bezier(.2,.7,.2,1) both}
-    .bar.p1{opacity:.62}.bar.p2{opacity:.82}
-    @keyframes grow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
-    .week-nums{display:grid;grid-template-columns:repeat(12,1fr);gap:8px;margin-top:8px;font-size:12px;color:var(--faint);text-align:center;font-variant-numeric:tabular-nums}
-    .phases{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:18px}
-    .phases div{border-top:1px solid var(--gold);padding-top:10px}
-    .phases b{display:block;font-family:var(--display);font-weight:500;font-size:17px}
-    .phases span{font-size:13px;color:var(--muted)}
+/* METHOD — scroll 3D */
+.method{height:340vh}
+.method .sticky{position:sticky;top:0;height:100svh;display:grid;align-items:center;overflow:hidden}
+.method .grid{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}
+.scene{perspective:1100px;display:grid;place-items:center;height:min(70vw,420px)}
+.cube{--s:min(56vw,300px);width:var(--s);height:var(--s);position:relative;transform-style:preserve-3d;will-change:transform}
+.face{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:22px;border-radius:22px;
+  border:1px solid rgba(255,255,255,.14);backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden}
+.face::before{content:"";position:absolute;inset:0;opacity:.9;z-index:-1}
+.face .num{font-family:Cinzel,serif;font-size:12px;letter-spacing:.3em;opacity:.8}
+.face h3{font-family:Fraunces,serif;font-size:clamp(28px,5vw,42px);line-height:1;margin-top:6px}
+.face .big{position:absolute;top:10px;right:16px;font-family:Fraunces,serif;font-weight:600;font-size:min(30vw,160px);line-height:1;opacity:.16}
+.f1{transform:rotateY(0deg) translateZ(calc(var(--s)/2));background:radial-gradient(circle at 20% 10%,#ffcf6b,#c77514 70%);color:#1a0f00}
+.f2{transform:rotateY(90deg) translateZ(calc(var(--s)/2));background:radial-gradient(circle at 80% 10%,#b495ff,#4b22b8 70%)}
+.f3{transform:rotateY(180deg) translateZ(calc(var(--s)/2));background:radial-gradient(circle at 20% 90%,#ff9b8a,#b8312f 70%)}
+.f4{transform:rotateY(270deg) translateZ(calc(var(--s)/2));background:radial-gradient(circle at 50% 0%,#3a3550,#0f0c18 75%);color:var(--gold)}
+.pillar-copy{min-height:240px}
+.pillar-copy .tag{display:inline-block;margin:18px 0 10px;font-size:13px;font-weight:800;padding:6px 12px;border-radius:99px;background:rgba(245,185,66,.12);color:var(--gold)}
+.pillar-copy p.desc{font-size:clamp(18px,2.2vw,22px);color:#d7d0e2;max-width:30ch;transition:opacity .35s,transform .35s}
+.pillar-copy p.desc.swap{opacity:0;transform:translateY(10px)}
+.dots{display:flex;gap:8px;margin-top:22px}
+.dots i{width:28px;height:4px;border-radius:4px;background:rgba(255,255,255,.15);transition:background .3s,width .3s}
+.dots i.on{background:var(--gold);width:48px}
 
-    /* Secciones */
-    .band{padding:112px 0;background:var(--bg)}
-    .band.alt{background:var(--surface)}
-    .band-head{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:end;margin-bottom:60px}
+/* PATH */
+.path{padding:clamp(80px,12vw,140px) 0}
+.track{position:relative;display:grid;grid-template-columns:repeat(5,1fr);margin-top:56px}
+.track::before,.track .bar{content:"";position:absolute;top:27px;left:10%;right:10%;height:3px;border-radius:3px;background:rgba(255,255,255,.08)}
+.track .bar{background:var(--grad);right:auto;width:0;transition:width .15s linear;box-shadow:0 0 20px rgba(255,138,61,.6)}
+.stop{position:relative;text-align:center}
+.stop .dot{width:56px;height:56px;margin:0 auto;border-radius:50%;display:grid;place-items:center;font-family:Cinzel,serif;font-weight:700;font-size:15px;
+  background:var(--card);border:1px solid var(--line);transition:all .4s cubic-bezier(.2,.9,.3,1.4)}
+.stop.on .dot{background:var(--gold);color:#140d00;transform:scale(1.12);box-shadow:0 0 30px rgba(245,185,66,.6)}
+.stop small{display:block;margin-top:12px;color:var(--mute);font-size:13px;line-height:1.3}
+.stop.extra .dot{border-style:dashed;color:var(--violet)}
+.stop.extra.on .dot{background:var(--violet);color:#fff;box-shadow:0 0 30px rgba(139,92,246,.6)}
 
-    /* Para quién */
-    .fit{display:grid;grid-template-columns:1fr 1fr;gap:24px}
-    .fit > div{background:var(--bg);border:1px solid var(--line);border-radius:var(--r-lg);padding:34px}
-    .fit h3{margin-bottom:18px}
-    .dash{list-style:none;margin:0;padding:0;display:grid;gap:13px}
-    .dash li{padding-left:22px;position:relative}
-    .dash li::before{content:"";position:absolute;left:0;top:.75em;width:10px;height:1px;background:var(--gold)}
-    .fit .not li{color:var(--muted)}
-    .fit .not li::before{background:var(--faint)}
+/* HALFTONE */
+.halftone{padding:clamp(60px,10vw,120px) 0;overflow:hidden}
+.ht-box{position:relative;border-radius:28px;overflow:hidden;background:radial-gradient(ellipse at 50% 40%,#1a1426,#0a0810);border:1px solid var(--line);margin-top:36px}
+#ht{display:block;width:100%;height:clamp(260px,46vw,480px);touch-action:pan-y}
+.ht-cap{position:absolute;left:22px;bottom:18px;font-size:12px;letter-spacing:.25em;text-transform:uppercase;color:var(--mute)}
 
-    /* Método */
-    .method{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line-strong)}
-    .phase{padding:34px 34px 0 0}
-    .phase + .phase{padding-left:34px;border-left:1px solid var(--line)}
-    .phase .weeks-label{font-family:var(--display);font-style:italic;color:var(--gold);font-size:19px}
-    .phase h3{margin:10px 0 12px}
-    .phase p{color:var(--muted)}
-    .proof{margin-top:72px;display:grid;grid-template-columns:.8fr 1.2fr;gap:56px;padding:44px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg)}
-    .proof .fine{margin-top:14px}
-    .proof ol{margin:0;padding:0;list-style:none;counter-reset:d;display:grid;gap:16px}
-    .proof li{counter-increment:d;display:grid;grid-template-columns:44px 1fr;gap:12px;align-items:baseline;padding-bottom:16px;border-bottom:1px solid var(--line)}
-    .proof li:last-child{border-bottom:0;padding-bottom:0}
-    .proof li::before{content:counter(d);font-family:var(--display);font-size:28px;font-weight:300;color:var(--gold)}
-    .proof li b{display:block;font-weight:600}
-    .proof li span{color:var(--muted);font-size:15px}
+/* SKILLS — hover preview */
+.skills{padding:clamp(80px,12vw,140px) 0}
+.skill-list{list-style:none;margin-top:40px;border-top:1px solid var(--line)}
+.skill-list li{border-bottom:1px solid var(--line);cursor:pointer}
+.skill-list .s-row{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:22px 4px;transition:padding .4s cubic-bezier(.2,.9,.3,1)}
+.skill-list .s-name{font-family:Fraunces,serif;font-size:clamp(28px,5.4vw,60px);font-weight:600;letter-spacing:-.02em;line-height:1;transition:color .3s}
+.skill-list .s-en{font-size:13px;color:var(--mute);letter-spacing:.12em;text-transform:uppercase;white-space:nowrap}
+.skill-list li:hover .s-row{padding-left:18px}
+.skill-list li:hover .s-name{color:var(--gold)}
+.s-inline{max-height:0;overflow:hidden;transition:max-height .45s ease}
+.s-inline div{padding:0 4px 22px;font-family:Fraunces,serif;font-style:italic;font-size:20px;color:var(--gold)}
+.s-inline span{display:block;font-family:Figtree;font-style:normal;font-size:14px;color:var(--mute);margin-top:4px}
+li.open .s-inline{max-height:160px}
+.preview{position:fixed;top:0;left:0;z-index:45;width:300px;padding:22px;border-radius:20px;pointer-events:none;
+  background:linear-gradient(145deg,rgba(30,24,44,.96),rgba(14,11,22,.96));border:1px solid rgba(245,185,66,.35);
+  box-shadow:0 30px 80px -20px rgba(0,0,0,.8),0 0 0 1px rgba(255,255,255,.04) inset;
+  opacity:0;transform:scale(.85) rotate(-4deg);transition:opacity .25s,transform .35s cubic-bezier(.2,.9,.3,1.3)}
+.preview.show{opacity:1;transform:scale(1) rotate(0)}
+.preview .pv-tag{font-size:11px;letter-spacing:.25em;text-transform:uppercase;color:var(--coral)}
+.preview .pv-phrase{font-family:Fraunces,serif;font-style:italic;font-size:24px;line-height:1.15;margin:10px 0 8px;color:var(--ink)}
+.preview .pv-es{font-size:14px;color:var(--mute)}
+.preview .pv-bar{height:3px;border-radius:3px;background:var(--grad);margin-top:16px}
+@media (hover:none){.preview{display:none}}
 
-    /* Ruta */
-    .route{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;counter-reset:r}
-    .step{counter-increment:r;background:var(--bg);border:1px solid var(--line);border-radius:var(--r-lg);padding:30px;display:flex;flex-direction:column}
-    .step::before{content:"Paso " counter(r);font-family:var(--display);font-style:italic;color:var(--gold);font-size:18px;margin-bottom:8px}
-    .step h3{margin-bottom:12px}
-    .step p{color:var(--muted);flex:1}
-    .step .price-inline{display:block;margin-top:18px;font-family:var(--display);font-size:26px}
-    .step .btn{margin-top:18px;align-self:flex-start}
+/* CAROUSEL */
+.programs{padding:clamp(80px,12vw,140px) 0 40px;overflow:hidden}
+.stage{height:clamp(380px,60vw,480px);perspective:1200px;display:grid;place-items:center;margin-top:20px;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.stage:active{cursor:grabbing}
+.ring{position:relative;width:230px;height:310px;transform-style:preserve-3d}
+.pcard{position:absolute;inset:0;border-radius:22px;padding:24px;display:flex;flex-direction:column;justify-content:space-between;
+  background:linear-gradient(160deg,#1d1730,#0e0b17);border:1px solid rgba(255,255,255,.1);backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  transition:opacity .2s,border-color .3s}
+.pcard .p-top{display:flex;justify-content:space-between;align-items:center}
+.pcard .p-ico{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-size:22px}
+.pcard .p-badge{font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;padding:5px 9px;border-radius:99px;background:var(--gold);color:#140d00}
+.pcard h3{font-family:Fraunces,serif;font-size:25px;line-height:1.05;letter-spacing:-.01em}
+.pcard p{font-size:14px;color:var(--mute);margin-top:8px}
+.pcard.front{border-color:rgba(245,185,66,.6);box-shadow:0 30px 70px -25px rgba(245,185,66,.45)}
+.drag-hint{text-align:center;color:var(--mute);font-size:13px;letter-spacing:.2em;text-transform:uppercase}
 
-    /* Inversión */
-    .switch{display:inline-flex;gap:4px;border:1px solid var(--line-strong);border-radius:999px;padding:4px;margin-bottom:30px}
-    .switch button{font-weight:600;font-size:15px;padding:11px 18px;border:0;border-radius:999px;background:transparent;color:var(--muted);cursor:pointer}
-    .switch button[aria-pressed="true"]{background:var(--gold);color:var(--on-gold)}
-    .plans{display:grid;grid-template-columns:1fr 1fr;gap:24px}
-    .plan{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:42px;display:flex;flex-direction:column}
-    .plan.signature{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset,0 30px 80px -40px var(--glow)}
-    .plan-flag{align-self:flex-start;font-size:13px;font-weight:600;padding:4px 12px;border-radius:999px;background:var(--gold-soft);color:var(--gold);margin-bottom:18px}
-    .plan-name{font-family:var(--display);font-weight:500;font-size:30px}
-    .plan-meta{margin-top:6px;color:var(--muted)}
-    .plan-price{margin-top:28px;font-family:var(--display);font-weight:300;font-size:66px;line-height:1;letter-spacing:-.03em;font-variant-numeric:lining-nums}
-    .signature .plan-price{color:var(--gold)}
-    .plan-price small{font-family:var(--body);font-size:16px;font-weight:500;color:var(--muted);margin-left:6px;letter-spacing:0}
-    .plan-total{margin-top:10px;font-size:15px;color:var(--muted)}
-    .plan-later{margin-top:4px;font-size:14px;color:var(--faint)}
-    .plan .dash{margin:28px 0 32px;padding-top:22px;border-top:1px solid var(--line);flex:1}
-    .plan .btn,.plan .btn-line{width:100%}
-    .founder{margin-top:24px;font-size:15px;color:var(--muted);max-width:72ch}
-    .founder b{color:var(--text)}
-    .extras{margin-top:72px;border-top:1px solid var(--line-strong)}
-    .extra{display:grid;grid-template-columns:1.1fr 1.6fr .8fr;gap:32px;align-items:baseline;padding:24px 0;border-bottom:1px solid var(--line)}
-    .extra h3{font-size:22px}
-    .extra p{color:var(--muted);font-size:16px}
-    .extra .amount{font-family:var(--display);font-size:24px;text-align:right}
-    .extra .amount small{display:block;font-family:var(--body);font-size:13px;color:var(--muted)}
+/* OFFER — funnel */
+.offer{padding:clamp(80px,12vw,140px) 0}
+.steps{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:48px;position:relative}
+.step{position:relative;border-radius:28px;padding:clamp(26px,4vw,40px);border:1px solid var(--line);background:var(--card);overflow:hidden;
+  transform:translateY(40px);opacity:0;transition:transform 1s cubic-bezier(.16,1,.3,1),opacity 1s}
+.step.in{transform:none;opacity:1}
+.step:nth-child(2){transition-delay:.15s}
+.step .n{font-family:Cinzel,serif;font-size:12px;letter-spacing:.3em;color:var(--mute)}
+.step h3{font-family:Fraunces,serif;font-size:clamp(30px,4vw,42px);line-height:1.02;margin:14px 0 10px}
+.step .price{font-family:Fraunces,serif;font-size:clamp(54px,8vw,84px);font-weight:600;line-height:1;margin:18px 0 6px;letter-spacing:-.03em}
+.step .price small{font-size:.32em;color:var(--mute);font-family:Figtree;font-weight:700;letter-spacing:0}
+.step ul{list-style:none;margin:22px 0 28px;display:grid;gap:12px}
+.step li{display:flex;gap:12px;align-items:flex-start;font-size:16px;color:#dcd5e6}
+.step li::before{content:"";flex:0 0 18px;height:18px;margin-top:3px;border-radius:50%;background:var(--grad);
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M7.6 14.2 3.4 10l1.4-1.4 2.8 2.8 7.6-7.6 1.4 1.4z' fill='%23000'/%3E%3C/svg%3E") center/contain no-repeat;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M7.6 14.2 3.4 10l1.4-1.4 2.8 2.8 7.6-7.6 1.4 1.4z' fill='%23000'/%3E%3C/svg%3E") center/contain no-repeat}
+.step.premium{background:linear-gradient(160deg,#241a3d,#110d1d 60%);border-color:rgba(139,92,246,.45)}
+.step.premium::before{content:"";position:absolute;width:420px;height:420px;right:-160px;top:-160px;border-radius:50%;background:radial-gradient(circle,rgba(139,92,246,.45),transparent 65%);pointer-events:none}
+.step .btn{width:100%}
+.arrow{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2;width:52px;height:52px;border-radius:50%;
+  background:var(--bg);border:1px solid var(--line);display:grid;place-items:center;color:var(--gold);font-size:22px}
 
-    /* Diagnóstico */
-    .quiz{display:grid;grid-template-columns:.42fr .58fr;background:var(--bg);border:1px solid var(--line);border-radius:var(--r-lg);overflow:hidden}
-    .quiz-side{padding:44px;border-right:1px solid var(--line)}
-    .quiz-side h2{font-size:clamp(30px,3.4vw,44px)}
-    .quiz-side p{color:var(--muted);margin-top:18px}
-    .quiz-main{padding:44px}
-    .progress{height:4px;border-radius:99px;background:var(--surface-2);margin-bottom:28px;overflow:hidden}
-    .progress span{display:block;height:100%;width:0;background:var(--gold);border-radius:99px;transition:width .25s}
-    .qmeta{font-family:var(--display);font-style:italic;color:var(--gold);font-size:17px}
-    .question{font-family:var(--display);font-size:clamp(24px,2.4vw,31px);line-height:1.2;margin:10px 0 24px}
-    .options{display:grid;gap:10px}
-    .option{width:100%;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);padding:15px 18px;font-weight:500;font-size:16px;line-height:1.4;cursor:pointer;transition:border-color .15s,background-color .15s}
-    .option:hover{border-color:var(--gold)}
-    .option.active{border-color:var(--gold);background:var(--gold-soft)}
-    .quiz-controls{display:flex;justify-content:space-between;gap:12px;margin-top:26px}
-    .result{display:none;background:var(--bg);border:1px solid var(--line);border-radius:var(--r-lg);padding:46px}
-    .result-grid{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center}
-    .result .level{font-family:var(--display);font-style:italic;color:var(--gold);font-size:19px;margin-bottom:10px}
-    .result .copy{color:var(--muted);margin-top:14px}
-    .rec{margin-top:26px;padding:22px 24px;border-radius:var(--r-md);background:var(--gold-soft);border:1px solid color-mix(in srgb,var(--gold) 40%,transparent)}
-    .rec b{display:block;font-family:var(--display);font-weight:500;font-size:22px;margin-bottom:6px}
-    .rec span{color:var(--muted);font-size:15px}
-    .meter{display:grid;gap:10px;margin-top:24px}
-    .meter-row{display:grid;grid-template-columns:120px 1fr 34px;gap:12px;align-items:center;font-size:14px;color:var(--muted)}
-    .meter-track{height:4px;border-radius:99px;background:var(--surface-2);overflow:hidden}
-    .meter-track span{display:block;height:100%;background:var(--gold);border-radius:99px}
-    .meter-row span:last-child{font-variant-numeric:tabular-nums;text-align:right}
-    .radar{width:100%;height:auto}
+/* FIT */
+.fit{padding:20px 0 clamp(80px,12vw,140px)}
+.fit-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:40px}
+.fit-card{border-radius:24px;padding:30px;border:1px solid var(--line)}
+.fit-card h4{font-family:Fraunces,serif;font-size:26px;margin-bottom:16px}
+.fit-card ul{list-style:none;display:grid;gap:12px;color:#d4cddf}
+.fit-card li{padding-left:28px;position:relative}
+.fit-card.yes li::before{content:"✓";position:absolute;left:0;color:var(--gold);font-weight:800}
+.fit-card.no{background:rgba(255,107,107,.04);border-color:rgba(255,107,107,.2)}
+.fit-card.no li::before{content:"✕";position:absolute;left:0;color:var(--coral);font-weight:800}
 
-    /* Regalo */
-    .gift{display:grid;grid-template-columns:.9fr 1.1fr;gap:56px;align-items:center}
-    .gift img{width:100%;max-height:380px;object-fit:cover;border-radius:var(--r-lg);border:1px solid var(--line)}
-    .gift h2{font-size:clamp(30px,3.4vw,44px)}
-    .gift p{color:var(--muted);margin:20px 0 28px}
+/* TESTIMONIOS */
+.testis{padding:0 0 clamp(80px,12vw,140px)}
+.t-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;margin-top:40px}
+.t-card{border-radius:22px;padding:28px;background:var(--card);border:1px solid var(--line)}
+.t-card q{display:block;font-family:Fraunces,serif;font-style:italic;font-size:20px;line-height:1.3}
+.t-card .who{margin-top:18px;font-size:14px;color:var(--mute)}
+.t-card .who b{color:var(--ink)}
 
-    /* Aplicar */
-    .apply{display:grid;grid-template-columns:1fr 1fr;gap:72px;align-items:start}
-    .apply .lede{margin-top:20px}
-    .form{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:34px;display:grid;gap:14px}
-    .form label{font-size:14px;font-weight:600}
-    .field{width:100%;border:1px solid var(--line-strong);border-radius:var(--r-md);padding:14px 16px;font-size:16px;line-height:1.4;background:var(--bg);margin-top:6px}
-    .field:focus{outline:2px solid var(--gold);outline-offset:1px;border-color:var(--gold)}
-    textarea.field{min-height:96px;resize:vertical}
-    .form .btn{width:100%;margin-top:6px}
+/* FINAL — ripple */
+.final{min-height:92svh;display:grid;place-items:center;overflow:hidden;isolation:isolate;text-align:center}
+#water{position:absolute;inset:0;width:100%;height:100%;z-index:-1;touch-action:pan-y}
+.final .inner{padding:100px 20px;max-width:880px;pointer-events:none}
+.final .inner .ctas{pointer-events:auto}
+.final h2{margin:18px 0 22px}
+.final .lead{margin:0 auto 36px;text-align:center}
+.tap-hint{font-size:12px;letter-spacing:.25em;text-transform:uppercase;color:var(--mute);margin-top:26px}
 
-    footer{border-top:1px solid var(--line);color:var(--muted);padding:40px 0;font-size:14px}
-    footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap}
+footer{border-top:1px solid var(--line);padding:36px 0 110px;color:var(--mute);font-size:14px}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+footer a:hover{color:var(--gold)}
 
-    @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
-    @media (max-width:980px){
-      .hero-grid,.band-head,.fit,.method,.proof,.route,.plans,.gift,.quiz,.result-grid,.apply{grid-template-columns:1fr}
-      .hero-grid{gap:56px}.band-head{gap:18px;margin-bottom:42px}
-      .phase + .phase{padding-left:0;border-left:0;border-top:1px solid var(--line)}
-      .phase{padding:28px 0}
-      .proof{padding:30px;gap:30px}
-      .quiz-side{border-right:0;border-bottom:1px solid var(--line)}
-      .extra{grid-template-columns:1fr;gap:6px}.extra .amount{text-align:left}
-      .topbar nav a:not(.btn){display:none}
-      .brand span{display:none}
-    }
-    @media (max-width:600px){
-      body{font-size:16.5px}
-      .wrap{width:calc(100% - 32px)}
-      .hero{padding:60px 0 72px}.band{padding:76px 0}
-      .hero-facts div{padding:16px 10px 0 0}
-      .hero-facts div + div{padding-left:12px}
-      .hero-facts strong{font-size:23px}
-      .bars{height:180px;gap:5px}.week-nums{gap:5px}
-      .plan,.quiz-side,.quiz-main,.result,.form,.fit > div,.step{padding:24px}
-      .plan-price{font-size:54px}
-      .hero-actions .btn,.hero-actions .btn-line{width:100%}
-      .meter-row{grid-template-columns:100px 1fr 30px}
-      .topbar nav{gap:6px}
-      .topbar .btn{padding:0 16px}
-    }
-  </style>
+/* mobile sticky CTA */
+.sticky-cta{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:60;display:none;
+  transform:translateY(140%);transition:transform .5s cubic-bezier(.2,.9,.3,1.2)}
+.sticky-cta.show{transform:none}
+.sticky-cta .btn{width:100%;padding:16px}
+
+/* fade-up generic */
+.up{opacity:0;transform:translateY(30px);transition:opacity .9s,transform .9s cubic-bezier(.16,1,.3,1)}
+.up.in{opacity:1;transform:none}
+
+@media (max-width:820px){
+  .method .grid{grid-template-columns:1fr;gap:10px;text-align:center}
+  .pillar-copy{min-height:200px}
+  .pillar-copy p.desc{margin-inline:auto}
+  .dots{justify-content:center}
+  .scene{height:min(78vw,360px)}
+  .steps,.fit-grid{grid-template-columns:1fr}
+  .arrow{position:relative;left:auto;top:auto;transform:rotate(90deg);margin:-30px auto;}
+  .track{grid-template-columns:repeat(5,1fr)}
+  .stop .dot{width:44px;height:44px;font-size:12px}
+  .track::before,.track .bar{top:21px}
+  .stop small{font-size:10px;padding:0 2px}
+  .sticky-cta{display:block}
+  .hero .kicker{font-size:10px;letter-spacing:.18em}
+  .nav-cta{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+  .mask>span,.up,.step{transform:none!important;clip-path:none!important;opacity:1!important}
+}
+</style>
 </head>
 <body>
-  <header class="topbar">
-    <div class="wrap">
-      <a class="brand" href="#top" aria-label="ProfGermandario, inicio">
-        <img src="profgermandario-logo-clean.png" alt="" onerror="this.style.display='none'">
-        <b>ProfGermandario</b><span>Executive English</span>
-      </a>
-      <nav aria-label="Principal">
-        <a href="#metodo">Método</a>
-        <a href="#inversion">Inversión</a>
-        <a href="#diagnostico">Diagnóstico</a>
-        <a class="btn" href="#aplicar">Aplicar</a>
-        <button class="icon-btn" id="themeBtn" type="button" aria-label="Cambiar a modo claro u oscuro">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg>
-        </button>
-      </nav>
+<div class="grain"></div>
+
+<nav id="nav">
+  <a href="#top" class="logo">PROF<b>·</b>GERMANDARIO</a>
+  <a href="#oferta" class="nav-cta">Empezar</a>
+</nav>
+
+<!-- ============ HERO · fluid ink + text scramble + word trail ============ -->
+<section class="hero" id="top">
+  <canvas id="ink"></canvas>
+  <div class="hero-inner">
+    <p class="kicker up">Coaching ejecutivo de inglés · 1 a 1</p>
+    <h1>
+      <span id="h1a">Habla inglés</span>
+      <span class="line2" id="h1b">con autoridad.</span>
+    </h1>
+    <p class="sub up">Sabes más de lo que crees. Solo te falta la voz.</p>
+    <div class="ctas up">
+      <a class="btn primary" href="#oferta">Empieza por 25 USD</a>
+      <a class="btn ghost js-wa" href="#">Hablar con el profe</a>
     </div>
-  </header>
+  </div>
+  <div class="scroll-hint">desliza<i></i></div>
+</section>
 
-  <main id="top">
-    <!-- Hero -->
-    <section class="hero">
-      <div class="wrap hero-grid">
-        <div>
-          <p class="motto">Think in English. Not about English.</p>
-          <h1>Tu inglés, al nivel de tu cargo.</h1>
-          <p class="lede">Coaching ejecutivo 1 a 1 para profesionales hispanohablantes. Doce semanas de trabajo con tus reuniones, presentaciones y conversaciones reales, y un progreso que ves y mides en cada clase.</p>
-          <div class="hero-actions">
-            <a class="btn" href="#inversion">Ver la Transformación de 12 semanas</a>
-            <a class="btn-line" href="#diagnostico">Hacer el diagnóstico gratis</a>
-          </div>
-          <div class="hero-facts">
-            <div><strong>1 a 1</strong><span>Siempre privado</span></div>
-            <div><strong>12 semanas</strong><span>Mínimo 3 h por semana</span></div>
-            <div><strong>USD 27</strong><span>Para empezar hoy</span></div>
-          </div>
-        </div>
+<!-- ============ DOLOR · mask reveal ============ -->
+<section class="pain">
+  <div class="wrap">
+    <div class="row"><span class="mask"><span>Entiendes todo.</span></span><span class="mask b"><span>Pero te congelas.</span></span></div>
+    <div class="row"><span class="mask"><span>Sabes la gramática.</span></span><span class="mask b"><span>Pero no te sale.</span></span></div>
+    <div class="row"><span class="mask"><span>Tienes el cargo.</span></span><span class="mask b"><span>Pero no la voz.</span></span></div>
+  </div>
+</section>
 
-        <figure class="weeks" aria-label="Estructura de la Transformación: 12 semanas en 3 fases">
-          <div class="weeks-title">Así se construyen tus 12 semanas</div>
-          <div class="weeks-sub">Cada semana se compara con tu grabación inicial.</div>
-          <div class="bars" aria-hidden="true">
-            <div class="bar p1" style="height:18%;animation-delay:.10s"></div>
-            <div class="bar p1" style="height:24%;animation-delay:.16s"></div>
-            <div class="bar p1" style="height:30%;animation-delay:.22s"></div>
-            <div class="bar p1" style="height:35%;animation-delay:.28s"></div>
-            <div class="bar p2" style="height:43%;animation-delay:.34s"></div>
-            <div class="bar p2" style="height:50%;animation-delay:.40s"></div>
-            <div class="bar p2" style="height:57%;animation-delay:.46s"></div>
-            <div class="bar p2" style="height:64%;animation-delay:.52s"></div>
-            <div class="bar p3" style="height:73%;animation-delay:.58s"></div>
-            <div class="bar p3" style="height:81%;animation-delay:.64s"></div>
-            <div class="bar p3" style="height:90%;animation-delay:.70s"></div>
-            <div class="bar p3" style="height:100%;animation-delay:.76s"></div>
-          </div>
-          <div class="week-nums" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span></div>
-          <div class="phases">
-            <div><b>Exposición</b><span>Semanas 1–4</span></div>
-            <div><b>Integración</b><span>Semanas 5–8</span></div>
-            <div><b>Desempeño</b><span>Semanas 9–12</span></div>
-          </div>
-        </figure>
+<!-- ============ PROMESA · scroll text fill ============ -->
+<section class="promise">
+  <div class="wrap">
+    <p class="kicker" style="margin-bottom:22px">La diferencia</p>
+    <p class="fill-text" id="fill">Cada clase sales siendo *capaz* de *más* que en la anterior. Y lo *sientes*.</p>
+  </div>
+</section>
+
+<!-- ============ MÉTODO · scroll 3D ============ -->
+<section class="method" id="metodo">
+  <div class="sticky">
+    <div class="wrap grid">
+      <div class="scene"><div class="cube" id="cube">
+        <div class="face f1"><span class="big">01</span><span class="num">PILAR 01</span><h3>Contenido real</h3></div>
+        <div class="face f2"><span class="big">02</span><span class="num">PILAR 02</span><h3>PNL</h3></div>
+        <div class="face f3"><span class="big">03</span><span class="num">PILAR 03</span><h3>Neurociencia</h3></div>
+        <div class="face f4"><span class="big">04</span><span class="num">PILAR 04</span><h3>Meditación guiada</h3></div>
+      </div></div>
+      <div class="pillar-copy">
+        <p class="kicker">El método</p>
+        <h2 class="h2" style="font-size:clamp(34px,5vw,60px)">No es una clase.<br><em>Es un sistema.</em></h2>
+        <span class="tag" id="ptag">CBLT</span>
+        <p class="desc" id="pdesc">Aprendes inglés hablando de tu trabajo, tu negocio y tu vida. No de libros.</p>
+        <div class="dots" id="pdots"><i class="on"></i><i></i><i></i><i></i></div>
       </div>
-    </section>
-
-    <!-- Para quién -->
-    <section class="band alt">
-      <div class="wrap">
-        <div class="band-head">
-          <h2>Para profesionales que ya saben inglés, pero no lo dominan cuando importa.</h2>
-          <p class="lede">Entiendes casi todo. El problema aparece al responder: traduces en la cabeza, pierdes velocidad y tu autoridad se queda en español. Eso se entrena.</p>
-        </div>
-        <div class="fit">
-          <div>
-            <h3>Es para ti si</h3>
-            <ul class="dash">
-              <li>Usas o necesitas usar inglés en reuniones, con clientes o con tu equipo.</li>
-              <li>Tienes una meta concreta: un ascenso, un cliente, una entrevista, una reubicación.</li>
-              <li>Puedes comprometer mínimo 3 horas por semana durante 12 semanas.</li>
-              <li>Quieres acompañamiento personal, no otro curso de contenido.</li>
-            </ul>
-          </div>
-          <div class="not">
-            <h3>No es para ti si</h3>
-            <ul class="dash">
-              <li>Buscas clases de gramática o conversación genérica.</li>
-              <li>Prefieres clases en grupo. Aquí todo es 1 a 1.</li>
-              <li>Hoy no tienes tiempo para practicar cada semana. En ese caso, empieza con el Sistema Automático.</li>
-            </ul>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Método -->
-    <section id="metodo" class="band">
-      <div class="wrap">
-        <div class="band-head">
-          <h2>Un método en tres fases, con tu trabajo como material.</h2>
-          <p class="lede">Combino aprendizaje basado en contenido (CBLT), PNL, neurociencia y meditación guiada. No estudias inglés como materia: lo usas para hacer tu trabajo, en voz alta, con corrección inmediata.</p>
-        </div>
-        <div class="method">
-          <article class="phase">
-            <div class="weeks-label">Semanas 1 a 4</div>
-            <h3>Exposición</h3>
-            <p>Grabamos tu punto de partida y elegimos las situaciones laborales que vamos a dominar. Escuchas y analizas material real de tu industria.</p>
-          </article>
-          <article class="phase">
-            <div class="weeks-label">Semanas 5 a 8</div>
-            <h3>Integración</h3>
-            <p>Construyes tu propio banco de expresiones y lo activas en conversación. Dejas de traducir porque practicas pensar directamente en inglés.</p>
-          </article>
-          <article class="phase">
-            <div class="weeks-label">Semanas 9 a 12</div>
-            <h3>Desempeño</h3>
-            <p>Simulamos tus reuniones, presentaciones y negociaciones reales. Cierras con una simulación grabada que se compara con tu grabación inicial.</p>
-          </article>
-        </div>
-
-        <div class="proof">
-          <div>
-            <h3>Lo que te llevas, verificable.</h3>
-            <p class="fine">Tu progreso no se queda en una sensación. Cada entregable queda guardado y lo puedes revisar cuando quieras.</p>
-          </div>
-          <ol>
-            <li><div><b>Grabación inicial</b><span>Tu forma de hablar en la semana 1, en una situación de tu trabajo.</span></div></li>
-            <li><div><b>Registro sesión a sesión</b><span>Una métrica observable por clase, visible en la app.</span></div></li>
-            <li><div><b>Informe de mitad de programa</b><span>En la semana 6: qué mejoró y qué ajustamos.</span></div></li>
-            <li><div><b>Simulación final grabada</b><span>Una situación real de tu trabajo, en la semana 12.</span></div></li>
-            <li><div><b>Informe comparativo</b><span>Tu grabación inicial frente a la final, y tu siguiente paso.</span></div></li>
-          </ol>
-        </div>
-      </div>
-    </section>
-
-    <!-- Ruta -->
-    <section class="band alt">
-      <div class="wrap">
-        <div class="band-head">
-          <h2>Una ruta clara, de la curiosidad al dominio.</h2>
-          <p class="lede">No tienes que decidir todo hoy. Empiezas con un diagnóstico de bajo costo y avanzas cuando estés listo.</p>
-        </div>
-        <div class="route">
-          <div class="step">
-            <h3>Sistema Automático</h3>
-            <p>Diagnóstico, mapa de tu situación, hoja de ruta, acceso a la app y al chatbot, meditación de preparación, seguimiento y mediciones. Incluye chat directo conmigo para arrancar.</p>
-            <span class="price-inline">USD 27</span>
-            <a class="btn js-sistema" href="#" target="_blank" rel="noopener">Empezar con el Sistema</a>
-          </div>
-          <div class="step">
-            <h3>Transformación de 12 semanas</h3>
-            <p>El programa central: coaching 1 a 1 con mínimo 3 horas por semana y todo lo del Sistema Automático. Si te inscribes en los 14 días siguientes a tu diagnóstico, se descuentan los USD 27.</p>
-            <span class="price-inline">Desde USD 497/mes</span>
-          </div>
-          <div class="step">
-            <h3>Continuidad</h3>
-            <p>Al cerrar, eliges: otro ciclo de 12 semanas, el Año de Transformación, o la Membresía App para seguir practicando por tu cuenta.</p>
-            <span class="price-inline">Desde USD 19/mes</span>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Inversión -->
-    <section id="inversion" class="band">
-      <div class="wrap">
-        <div class="band-head">
-          <h2>La inversión.</h2>
-          <p class="lede">Dos intensidades, el mismo método. Paga en 3 cuotas mensuales o de contado con un descuento.</p>
-        </div>
-
-        <div class="switch" role="group" aria-label="Forma de pago">
-          <button type="button" data-mode="cuotas" aria-pressed="true">3 cuotas mensuales</button>
-          <button type="button" data-mode="contado" aria-pressed="false">Pago de contado</button>
-        </div>
-
-        <div class="plans">
-          <article class="plan signature">
-            <span class="plan-flag">Recomendado</span>
-            <div class="plan-name">Transformation</div>
-            <div class="plan-meta">12 semanas · 3 horas por semana · 36 horas 1 a 1</div>
-            <div class="plan-price" data-cuotas="USD 497" data-contado="USD 1,397"><span class="amt">USD 497</span><small class="per">/mes × 3</small></div>
-            <div class="plan-total" data-cuotas="Total USD 1,491" data-contado="Un solo pago · ahorras USD 94">Total USD 1,491</div>
-            <div class="plan-later">Precio fundador. Luego pasa a USD 597/mes.</div>
-            <ul class="dash">
-              <li>36 horas de coaching ejecutivo 1 a 1</li>
-              <li>Chat directo conmigo durante las 12 semanas</li>
-              <li>App con mediciones, chatbot y meditaciones</li>
-              <li>Los cinco entregables verificables del programa</li>
-            </ul>
-            <a class="btn" href="#aplicar" data-program="Transformation 12 semanas (3 h/semana)">Aplicar a Transformation</a>
-          </article>
-
-          <article class="plan">
-            <div class="plan-name">Transformation Intensive</div>
-            <div class="plan-meta">12 semanas · 6 horas por semana · 72 horas 1 a 1</div>
-            <div class="plan-price" data-cuotas="USD 897" data-contado="USD 2,547"><span class="amt">USD 897</span><small class="per">/mes × 3</small></div>
-            <div class="plan-total" data-cuotas="Total USD 2,691" data-contado="Un solo pago · ahorras USD 144">Total USD 2,691</div>
-            <div class="plan-later">Precio fundador. Luego pasa a USD 1,097/mes.</div>
-            <ul class="dash">
-              <li>72 horas de coaching ejecutivo 1 a 1</li>
-              <li>El doble de práctica para una fecha cercana</li>
-              <li>Todo lo incluido en Transformation</li>
-              <li>Prioridad de agenda</li>
-            </ul>
-            <a class="btn-line" href="#aplicar" data-program="Transformation Intensive 12 semanas (6 h/semana)">Aplicar a Intensive</a>
-          </article>
-        </div>
-
-        <p class="founder"><b>Sobre el precio fundador.</b> Como todo el coaching es 1 a 1, los cupos dependen de mis horas disponibles. El precio fundador se mantiene para los primeros estudiantes de esta etapa y se respeta durante todo tu ciclo.</p>
-
-        <div class="extras">
-          <div class="extra">
-            <h3>Sistema Automático</h3>
-            <p>Tu punto de entrada: diagnóstico, mapa, hoja de ruta, app, chatbot y seguimiento. Se descuenta de la Transformación si te inscribes en 14 días.</p>
-            <div class="amount">USD 27<small>Pago único</small></div>
-          </div>
-          <div class="extra">
-            <h3>Membresía App</h3>
-            <p>Práctica diaria con la app, el chatbot y las mediciones, sin sesiones en vivo.</p>
-            <div class="amount">USD 19<small>al mes · o USD 190 al año</small></div>
-          </div>
-          <div class="extra">
-            <h3>Año de Transformación</h3>
-            <p>Cuatro ciclos de 12 semanas seguidos, pagados por adelantado con 10% de descuento.</p>
-            <div class="amount">USD 6,397<small>3 h/semana · Intensive USD 11,797</small></div>
-          </div>
-          <div class="extra">
-            <h3>Programas de especialidad</h3>
-            <p>Entrevistas, presentaciones, comunicación de negocios, hábitos y enfoque. De 4 a 8 semanas, 2 horas por semana, para quien tiene una fecha límite.</p>
-            <div class="amount">USD 447–847<small>según duración</small></div>
-          </div>
-          <div class="extra">
-            <h3>Sesión 1 a 1</h3>
-            <p>Una sesión de 60 minutos para una necesidad puntual.</p>
-            <div class="amount">USD 65<small>por sesión</small></div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Diagnóstico -->
-    <section id="diagnostico" class="band alt">
-      <div class="wrap">
-        <div class="quiz" id="quiz">
-          <aside class="quiz-side">
-            <h2>Encuentra tu primer bloqueo al hablar.</h2>
-            <p>Ocho preguntas, dos minutos. Responde con honestidad: la meta no es inflar tu nivel, sino saber qué entrenar primero.</p>
-            <p class="fine">Es gratis y la página no guarda tus respuestas.</p>
-          </aside>
-          <div class="quiz-main">
-            <div class="progress"><span id="progress"></span></div>
-            <div class="qmeta" id="qmeta"></div>
-            <div class="question" id="question"></div>
-            <div class="options" id="options"></div>
-            <div class="quiz-controls">
-              <button class="btn-line" id="prev" type="button">Atrás</button>
-              <button class="btn" id="next" type="button">Siguiente</button>
-            </div>
-          </div>
-        </div>
-
-        <div class="result" id="result" aria-live="polite">
-          <div class="result-grid">
-            <div>
-              <div class="level" id="level"></div>
-              <h2 id="rtitle"></h2>
-              <p class="copy" id="rcopy"></p>
-              <div class="rec" id="rec"></div>
-              <div class="meter" id="meter"></div>
-              <div class="hero-actions">
-                <a class="btn" id="waResult" href="#" target="_blank" rel="noopener">Enviar mi resultado por WhatsApp</a>
-                <button class="btn-line" id="restart" type="button">Repetir el diagnóstico</button>
-              </div>
-            </div>
-            <canvas class="radar" id="resultRadar" width="560" height="460" aria-label="Gráfico de radar con tu resultado por habilidad"></canvas>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Regalo -->
-    <section class="band">
-      <div class="wrap gift">
-        <img src="assets/img/thingswallet.jpeg" alt="ThingsWallet: ideas, hábitos y temporizador de enfoque" />
-        <div>
-          <h2>Incluido: ThingsWallet, para sostener tu práctica.</h2>
-          <p>Captura ideas en inglés o en español, mantén tus hábitos con rachas y enfócate con pomodoro. Funciona en el navegador, sin registro.</p>
-          <a class="btn-line" href="wallet.html" target="_blank" rel="noopener">Abrir ThingsWallet</a>
-        </div>
-      </div>
-    </section>
-
-    <!-- Aplicar -->
-    <section id="aplicar" class="band alt">
-      <div class="wrap apply">
-        <div>
-          <h2>Hablemos de tu meta.</h2>
-          <p class="lede">Completa estos datos y se abrirá WhatsApp con tu mensaje listo. Puedes editarlo antes de enviarlo. Te respondo con una propuesta según tu objetivo y tu disponibilidad.</p>
-        </div>
-        <form class="form" onsubmit="return false">
-          <label>Tu nombre<input class="field" id="name" autocomplete="name" /></label>
-          <label>Programa que te interesa
-            <select class="field" id="program">
-              <option>Transformation 12 semanas (3 h/semana)</option>
-              <option>Transformation Intensive 12 semanas (6 h/semana)</option>
-              <option>Sistema Automático (USD 27)</option>
-              <option>Membresía App</option>
-              <option>Programa de especialidad</option>
-              <option>Todavía no sé, quiero orientación</option>
-            </select>
-          </label>
-          <label>Tu meta principal
-            <select class="field" id="goal">
-              <option value="">Elige una opción</option>
-              <option>Reuniones y clientes en inglés</option>
-              <option>Presentaciones y presencia ejecutiva</option>
-              <option>Entrevista o ascenso</option>
-              <option>Reubicación al exterior</option>
-              <option>Dejar de traducir en mi cabeza</option>
-            </select>
-          </label>
-          <label>¿Qué te pasa cuando hablas inglés?<textarea class="field" id="note"></textarea></label>
-          <a class="btn" id="waLead" href="#" target="_blank" rel="noopener">Enviar por WhatsApp</a>
-          <p class="fine">Esta página no guarda tus datos. Solo abre WhatsApp con un mensaje preparado.</p>
-        </form>
-      </div>
-    </section>
-  </main>
-
-  <footer>
-    <div class="wrap">
-      <span class="brand"><b>ProfGermandario</b></span>
-      <span>Coaching ejecutivo de inglés 1 a 1 · WhatsApp +57 319 789 4038</span>
     </div>
-  </footer>
+  </div>
+</section>
 
-  <script>
-    const CONFIG = {
-      phone: '+573197894038',
-      // Si tienes un link de pago para el Sistema Automático (Hotmart, Stripe, Wompi…), pégalo aquí.
-      checkoutSistema: ''
-    };
+<!-- ============ RUTA ============ -->
+<section class="path">
+  <div class="wrap">
+    <p class="kicker up">Tu ruta</p>
+    <h2 class="h2 up">De cero a <em>B2.</em></h2>
+    <div class="track" id="track">
+      <div class="bar" id="tbar"></div>
+      <div class="stop"><div class="dot">A1</div><small>Primeras frases</small></div>
+      <div class="stop"><div class="dot">A2</div><small>Te defiendes</small></div>
+      <div class="stop"><div class="dot">B1</div><small>Conversas</small></div>
+      <div class="stop"><div class="dot">B2</div><small>Trabajas en inglés</small></div>
+      <div class="stop extra"><div class="dot">C1+</div><small>Si quieres más</small></div>
+    </div>
+  </div>
+</section>
 
-    const data = {
-      dims: [['pronunciation','Pronunciación'],['fluency','Fluidez'],['structure','Estructura'],['listening','Escucha'],['confidence','Confianza'],['vocabulary','Vocabulario']],
-      questions: [
-        ['listening','Cuando escuchas inglés real, ¿qué ocurre con más frecuencia?',['Me pierdo casi de inmediato.','Capto palabras, pero no la idea completa.','Entiendo la idea general si hablan claro.','Entiendo bastante, pero la velocidad o los acentos me afectan.','Entiendo conversaciones reales con control.']],
-        ['fluency','Cuando necesitas responder, ¿cómo sale tu inglés?',['Me bloqueo o respondo con una sola palabra.','Respondo frases cortas con pausas largas.','Puedo responder, pero traduzco en mi cabeza.','Mantengo la conversación con pausas manejables.','Respondo con naturalidad y continuidad.']],
-        ['structure','¿Qué tan ordenadas son tus frases al hablar?',['No sé cómo construir la frase.','Uso estructuras básicas, pero me confundo con frecuencia.','Tengo estructura simple con errores frecuentes.','Ordeno bien mis ideas con errores ocasionales.','Uso estructuras variadas con precisión funcional.']],
-        ['pronunciation','¿Qué tan clara es tu pronunciación y ritmo?',['Siento que no me entienden.','Me entienden solo si repito o hablo muy lento.','Las ideas básicas se entienden, pero mi ritmo no fluye.','Me entienden, pero necesito pulir sonidos y pausas.','Mi pronunciación es clara y mi ritmo es natural.']],
-        ['vocabulary','¿Qué pasa con tu vocabulario cuando hablas?',['No encuentro las palabras.','Siempre uso las mismas palabras.','Conozco vocabulario, pero no lo activo rápido.','Puedo variar palabras en temas cotidianos.','Activo vocabulario amplio según el contexto.']],
-        ['confidence','¿Cuánto te afecta el miedo a equivocarte?',['Me paraliza.','Me hace evitar conversaciones.','Me afecta, pero igual intento hablar.','Lo manejo y corrijo sobre la marcha.','No me detiene; uso los errores para entrenar.']],
-        ['structure','¿Puedes hacer preguntas sin traducir palabra por palabra?',['Casi nunca.','Solo preguntas memorizadas.','Sí, pero necesito tiempo.','Sí, en la mayoría de situaciones cotidianas.','Sí, con variedad y precisión.']],
-        ['fluency','Si alguien te hace una pregunta inesperada, ¿qué pasa?',['Me quedo en blanco.','Entiendo algo, pero no logro responder bien.','Respondo, pero con desorden y pausas.','Respondo con recursos, aunque no perfecto.','Respondo con control y adapto mi idea.']]
-      ],
-      levels: [[0,30,'A1','Supervivencia inicial'],[31,45,'A2','Base funcional'],[46,62,'B1','Independencia guiada'],[63,78,'B2','Conversación sólida'],[79,90,'C1','Precisión avanzada'],[91,100,'C2','Dominio refinado']]
-    };
+<!-- ============ HALFTONE ============ -->
+<section class="halftone">
+  <div class="wrap">
+    <p class="kicker up">Punto por punto</p>
+    <h2 class="h2 up">No memorizas.<br><em>Construyes.</em></h2>
+    <div class="ht-box up"><canvas id="ht"></canvas><span class="ht-cap">Toca o pasa el cursor</span></div>
+  </div>
+</section>
 
-    const $ = s => document.querySelector(s);
-    const answers = {};
-    let current = 0, last = null;
+<!-- ============ HABILIDADES · hover preview ============ -->
+<section class="skills">
+  <div class="wrap">
+    <p class="kicker up">Lo que vas a dominar</p>
+    <h2 class="h2 up">Hablar donde <em>más importa.</em></h2>
+    <ul class="skill-list" id="skills"></ul>
+  </div>
+</section>
+<div class="preview" id="preview"><div class="pv-tag" id="pvTag"></div><div class="pv-phrase" id="pvPhrase"></div><div class="pv-es" id="pvEs"></div><div class="pv-bar"></div></div>
 
-    /* Precios: cuotas / contado */
-    document.querySelectorAll('.switch button').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const mode = btn.dataset.mode;
-        document.querySelectorAll('.switch button').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
-        document.querySelectorAll('.plan-price').forEach(p => {
-          p.querySelector('.amt').textContent = p.dataset[mode];
-          p.querySelector('.per').textContent = mode === 'cuotas' ? '/mes × 3' : 'de contado';
-        });
-        document.querySelectorAll('.plan-total').forEach(t => { t.textContent = t.dataset[mode]; });
-      });
+<!-- ============ PROGRAMAS · 3D carousel ============ -->
+<section class="programs" id="programas">
+  <div class="wrap">
+    <p class="kicker up">Programas</p>
+    <h2 class="h2 up">Un camino para <em>cada meta.</em></h2>
+  </div>
+  <div class="stage" id="stage"><div class="ring" id="ring"></div></div>
+  <p class="drag-hint">← Desliza →</p>
+</section>
+
+<!-- ============ OFERTA · embudo ============ -->
+<section class="offer" id="oferta">
+  <div class="wrap">
+    <p class="kicker up">Cómo empezar</p>
+    <h2 class="h2 up">Dos pasos.<br><em>Cero excusas.</em></h2>
+    <div class="steps">
+      <div class="step">
+        <span class="n">PASO 01 · ENTRADA</span>
+        <h3>Sistema automático</h3>
+        <div class="price">25 <small>USD · pago único</small></div>
+        <ul>
+          <li>Empiezas hoy, a tu ritmo</li>
+          <li>Abres con la meditación de la silla: preparas tu mente para absorber</li>
+          <li>Pruebas el método antes de comprometerte</li>
+        </ul>
+        <a class="btn primary js-buy" href="#">Quiero entrar · 25 USD</a>
+      </div>
+      <div class="arrow">→</div>
+      <div class="step premium">
+        <span class="n">PASO 02 · TRANSFORMACIÓN</span>
+        <h3>12 semanas, 1 a 1</h3>
+        <div class="price">1:1 <small>· mínimo 3 h por semana</small></div>
+        <ul>
+          <li>Solo tú y el profe. Nunca en grupo</li>
+          <li>Plan hecho para tu trabajo y tu meta</li>
+          <li>Progreso visible en cada clase</li>
+        </ul>
+        <a class="btn ghost js-wa" href="#" style="border-color:rgba(139,92,246,.6)">Agendar conversación</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PARA QUIÉN ============ -->
+<section class="fit">
+  <div class="wrap">
+    <h2 class="h2 up">Sé <em>honesto</em> contigo.</h2>
+    <div class="fit-grid">
+      <div class="fit-card yes up"><h4>Es para ti si…</h4><ul>
+        <li>Eres profesional o emprendedor</li>
+        <li>Necesitas el inglés para crecer</li>
+        <li>Quieres atención personal</li>
+        <li>Puedes darle 3 h a la semana</li>
+      </ul></div>
+      <div class="fit-card no up"><h4>No es para ti si…</h4><ul>
+        <li>Buscas la clase grupal más barata</li>
+        <li>Solo quieres un certificado</li>
+        <li>Esperas resultados sin practicar</li>
+      </ul></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TESTIMONIOS (se oculta si está vacío) ============ -->
+<section class="testis" id="testis" hidden>
+  <div class="wrap">
+    <p class="kicker up">Estudiantes</p>
+    <h2 class="h2 up">Ellos ya <em>tienen voz.</em></h2>
+    <div class="t-grid" id="tgrid"></div>
+  </div>
+</section>
+
+<!-- ============ FINAL · ripple ============ -->
+<section class="final">
+  <canvas id="water"></canvas>
+  <div class="inner">
+    <p class="kicker">Tu turno</p>
+    <h2 class="h2">Tu próxima reunión<br><em>puede sonar distinta.</em></h2>
+    <p class="lead">Empieza hoy. Lo demás lo construimos juntos.</p>
+    <div class="ctas">
+      <a class="btn primary js-buy" href="#">Empezar por 25 USD</a>
+      <a class="btn ghost js-wa" href="#">WhatsApp</a>
+    </div>
+    <p class="tap-hint">Toca el agua</p>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>© <span id="yr"></span> ProfGermandario · Germandario Palekor</span>
+    <span><a href="https://www.profgermandario.com">profgermandario.com</a> · <a href="https://amazon.com/author/germandario" target="_blank" rel="noopener">Libros en Amazon</a></span>
+  </div>
+</footer>
+
+<div class="sticky-cta" id="stickyCta"><a class="btn primary" href="#oferta">Empieza por 25 USD</a></div>
+
+<script>
+/* =========================================================
+   CONFIGURA AQUÍ  ↓↓↓
+   ========================================================= */
+const CONFIG = {
+  whatsapp: "57XXXXXXXXXX",           // tu número con código de país, sin + ni espacios
+  mensajeWhatsapp: "Hola Profe Germandario, quiero agendar mi conversación.",
+  linkPago25: "#oferta",               // link de pago del sistema de 25 USD (Hotmart, Stripe, etc.)
+  // Solo testimonios REALES. Si está vacío, la sección no aparece.
+  testimonios: [
+    // { texto: "…", nombre: "Nombre", rol: "Cargo, País" },
+  ],
+};
+/* ========================================================= */
+
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const isTouch = matchMedia('(hover: none)').matches;
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
+document.getElementById('yr').textContent = new Date().getFullYear();
+
+/* links */
+const waURL = `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(CONFIG.mensajeWhatsapp)}`;
+$$('.js-wa').forEach(a => { a.href = waURL; a.target = '_blank'; a.rel = 'noopener'; });
+$$('.js-buy').forEach(a => { a.href = CONFIG.linkPago25; });
+
+/* testimonios */
+if (CONFIG.testimonios.length) {
+  $('#testis').hidden = false;
+  $('#tgrid').innerHTML = CONFIG.testimonios.map(t =>
+    `<div class="t-card up"><q>${t.texto}</q><div class="who"><b>${t.nombre}</b> · ${t.rol}</div></div>`).join('');
+}
+
+/* ---------- ripple on buttons ---------- */
+document.addEventListener('pointerdown', e => {
+  const b = e.target.closest('.btn'); if (!b) return;
+  const r = b.getBoundingClientRect(), s = Math.max(r.width, r.height);
+  const sp = document.createElement('span'); sp.className = 'rip';
+  sp.style.cssText = `width:${s}px;height:${s}px;left:${e.clientX - r.left - s/2}px;top:${e.clientY - r.top - s/2}px`;
+  b.appendChild(sp); setTimeout(() => sp.remove(), 700);
+});
+
+/* ---------- TEXT SCRAMBLE ---------- */
+class Scramble {
+  constructor(el){ this.el = el; this.chars = '!<>-_\\/[]{}—=+*^?#ABCXYZ'; }
+  set(text){
+    const old = this.el.textContent, len = Math.max(old.length, text.length);
+    this.q = [];
+    for (let i = 0; i < len; i++) {
+      const start = Math.floor(Math.random()*18), end = start + Math.floor(Math.random()*22) + 8;
+      this.q.push({from: old[i]||'', to: text[i]||'', start, end, ch: ''});
+    }
+    cancelAnimationFrame(this.raf); this.f = 0;
+    return new Promise(res => { this.res = res; this.tick(); });
+  }
+  tick(){
+    let out = '', done = 0;
+    for (const q of this.q) {
+      if (this.f >= q.end) { done++; out += q.to; }
+      else if (this.f >= q.start) {
+        if (!q.ch || Math.random() < .28) q.ch = this.chars[Math.floor(Math.random()*this.chars.length)];
+        out += `<span class="scramble-char">${q.ch}</span>`;
+      } else out += q.from;
+    }
+    this.el.innerHTML = out;
+    if (done === this.q.length) this.res();
+    else { this.raf = requestAnimationFrame(() => this.tick()); this.f++; }
+  }
+}
+const sA = new Scramble($('#h1a')), sB = new Scramble($('#h1b'));
+const endings = ['con autoridad.', 'sin congelarte.', 'en tus reuniones.', 'como líder.', 'con confianza.'];
+if (!reduce) {
+  sA.set('Habla inglés');
+  let k = 0;
+  sB.set(endings[0]).then(function loop(){
+    setTimeout(() => { k = (k+1) % endings.length; sB.set(endings[k]).then(loop); }, 2600);
+  });
+}
+
+/* ---------- WORD TRAIL (image trail, en palabras) ---------- */
+(() => {
+  if (reduce) return;
+  const hero = $('.hero');
+  const words = ['fluent','confident','I can','clear','ready','leader','yes!','focus','speak up','growth','voice','let’s talk'];
+  const colors = ['#f5b942','#ff8a3d','#ff6b6b','#b495ff','#f3eee6'];
+  let lx = 0, ly = 0, wi = 0;
+  const spawn = (x,y) => {
+    const d = Math.hypot(x-lx, y-ly);
+    if (d < (isTouch ? 60 : 90)) return;
+    lx = x; ly = y;
+    const s = document.createElement('span');
+    s.className = 'trail-word';
+    s.textContent = words[wi++ % words.length];
+    s.style.left = x+'px'; s.style.top = y+'px';
+    s.style.color = colors[Math.floor(Math.random()*colors.length)];
+    s.style.fontSize = (18 + Math.random()*20) + 'px';
+    s.style.setProperty('--r', (Math.random()*20-10)+'deg');
+    document.body.appendChild(s);
+    setTimeout(() => s.remove(), 1100);
+  };
+  hero.addEventListener('pointermove', e => spawn(e.clientX, e.clientY));
+})();
+
+/* ---------- FLUID INK (hero) ---------- */
+(() => {
+  const c = $('#ink'), ctx = c.getContext('2d');
+  const SCALE = .5; let W, H;
+  const P = [];
+  const pal = [[245,185,66],[255,138,61],[255,107,107],[139,92,246],[180,149,255]];
+  const sprites = pal.map(([r,g,b]) => {
+    const s = document.createElement('canvas'); s.width = s.height = 64;
+    const g2 = s.getContext('2d'), gr = g2.createRadialGradient(32,32,0,32,32,32);
+    gr.addColorStop(0,`rgba(${r},${g},${b},.38)`); gr.addColorStop(.45,`rgba(${r},${g},${b},.12)`); gr.addColorStop(1,`rgba(${r},${g},${b},0)`);
+    g2.fillStyle = gr; g2.fillRect(0,0,64,64); return s;
+  });
+  const resize = () => { W = c.width = Math.ceil(c.offsetWidth*SCALE); H = c.height = Math.ceil(c.offsetHeight*SCALE); ctx.fillStyle='#07060b'; ctx.fillRect(0,0,W,H); };
+  resize(); addEventListener('resize', resize);
+  const emit = (x,y,vx,vy,n,col) => {
+    for (let i=0;i<n;i++){
+      if (P.length > 360) P.shift();
+      P.push({x, y, vx: vx*.35 + (Math.random()-.5)*1.4, vy: vy*.35 + (Math.random()-.5)*1.4,
+        life: 1, size: (18 + Math.random()*34) * Math.min(1, W/520), col: col ?? Math.floor(Math.random()*pal.length), sp: Math.random()*6.28});
+    }
+  };
+  let px=null, py=null;
+  $('.hero').addEventListener('pointermove', e => {
+    const r = c.getBoundingClientRect(), x = (e.clientX-r.left)*SCALE, y = (e.clientY-r.top)*SCALE;
+    if (px !== null) emit(x, y, x-px, y-py, 3);
+    px = x; py = y;
+  });
+  $('.hero').addEventListener('pointerleave', () => px = null);
+  let t = 0, visible = true;
+  new IntersectionObserver(([en]) => visible = en.isIntersecting).observe(c);
+  const frame = () => {
+    requestAnimationFrame(frame);
+    if (!visible) return;
+    t += .008;
+    // autonomous emitters (vivo también en celular)
+    if (Math.floor(t*125) % 2 === 0) for (let k=0;k<3;k++){
+      const a = t*(1+k*.37) + k*2.1;
+      const x = W*(.5 + .36*Math.sin(a*1.3 + k)), y = H*(.5 + .32*Math.sin(a*1.7 + k*1.9));
+      const x2 = W*(.5 + .36*Math.sin((a+.02)*1.3 + k)), y2 = H*(.5 + .32*Math.sin((a+.02)*1.7 + k*1.9));
+      emit(x, y, (x2-x)*8, (y2-y)*8, 1, [0,3,2][k]);
+    }
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.fillStyle = 'rgba(7,6,11,.12)'; ctx.fillRect(0,0,W,H);
+    ctx.globalCompositeOperation = 'lighter';
+    for (let i=P.length-1;i>=0;i--){
+      const p = P[i];
+      // campo de flujo tipo curl
+      const ang = Math.sin(p.x*.012 + t*2) * Math.cos(p.y*.012 - t*1.5) * 3.14;
+      p.vx += Math.cos(ang)*.06; p.vy += Math.sin(ang)*.06;
+      p.vx *= .965; p.vy *= .965;
+      p.x += p.vx; p.y += p.vy;
+      p.life -= .006; p.size *= 1.006;
+      if (p.life <= 0) { P.splice(i,1); continue; }
+      ctx.globalAlpha = p.life*.22;
+      const s = p.size;
+      ctx.drawImage(sprites[p.col], p.x - s/2, p.y - s/2, s, s);
+    }
+    ctx.globalAlpha = 1;
+  };
+  if (!reduce) frame(); else { ctx.globalCompositeOperation='lighter'; for(let i=0;i<60;i++) ctx.drawImage(sprites[i%5], Math.random()*W, Math.random()*H, 120,120); }
+})();
+
+/* ---------- reveal on view ---------- */
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), {threshold:.25, rootMargin:'0px 0px -8% 0px'});
+const observeAll = () => $$('.row, .up, .step').forEach(el => io.observe(el));
+observeAll();
+
+/* ---------- PROMISE: word fill ---------- */
+const fillEl = $('#fill');
+fillEl.innerHTML = fillEl.textContent.split(' ').map(w => {
+  const hl = w.includes('*'); return `<span class="w${hl?' hl':''}">${w.replace(/\*/g,'')}</span>`;
+}).join(' ');
+const fillWords = $$('#fill .w');
+
+/* ---------- METHOD: pillar data ---------- */
+const pillars = [
+  {tag:'CBLT', desc:'Aprendes inglés hablando de tu trabajo, tu negocio y tu vida. No de libros.'},
+  {tag:'PNL', desc:'Cambias el “no puedo” por “ya lo estoy haciendo”. La confianza también se entrena.'},
+  {tag:'Neurociencia', desc:'Estudias como aprende tu cerebro: repetición inteligente, chunks y memoria activa.'},
+  {tag:'Meditación', desc:'Mente calmada, lengua suelta. Llegas presente a cada clase y a cada reunión.'},
+];
+let curP = 0;
+const setPillar = i => {
+  if (i === curP) return; curP = i;
+  const d = $('#pdesc'); d.classList.add('swap');
+  setTimeout(() => { $('#ptag').textContent = pillars[i].tag; d.textContent = pillars[i].desc; d.classList.remove('swap'); }, 220);
+  $$('#pdots i').forEach((el,k) => el.classList.toggle('on', k === i));
+};
+
+/* ---------- master scroll loop ---------- */
+const nav = $('#nav'), sticky = $('#stickyCta'), cube = $('#cube'), method = $('#metodo'), track = $('#track'), tbar = $('#tbar'), stops = $$('.stop');
+let ticking = false;
+const onScroll = () => {
+  ticking = false;
+  const y = scrollY, vh = innerHeight;
+  nav.classList.toggle('solid', y > 40);
+  const offer = $('#oferta').getBoundingClientRect();
+  sticky.classList.toggle('show', y > vh*.9 && !(offer.top < vh && offer.bottom > 0));
+
+  // word fill
+  const fr = fillEl.getBoundingClientRect();
+  const fp = clamp((vh*.85 - fr.top) / (fr.height + vh*.35), 0, 1);
+  const lit = Math.round(fp * fillWords.length);
+  fillWords.forEach((w,i) => w.classList.toggle('on', i < lit));
+
+  // scroll 3D cube
+  const mr = method.getBoundingClientRect();
+  const mp = clamp(-mr.top / (mr.height - vh), 0, 1);
+  const rot = mp * 270;
+  cube.style.transform = `rotateX(${-12 + Math.sin(mp*Math.PI)*10}deg) rotateY(${-rot}deg)`;
+  setPillar(clamp(Math.round(mp*3), 0, 3));
+
+  // ruta
+  const tr = track.getBoundingClientRect();
+  const tp = clamp((vh*.8 - tr.top) / (vh*.45), 0, 1);
+  tbar.style.width = (tp*80) + '%';
+  stops.forEach((s,i) => s.classList.toggle('on', tp >= i/4 - .001 && tp > 0));
+};
+addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, {passive:true});
+addEventListener('resize', onScroll); onScroll();
+
+/* ---------- HALFTONE ---------- */
+(() => {
+  const c = $('#ht'), ctx = c.getContext('2d');
+  const off = document.createElement('canvas'), octx = off.getContext('2d', {willReadFrequently:true});
+  let W, H, dpr, step, data, cols, rows;
+  const words = ['FLUENT','VOICE','READY','B2'];
+  let wi = 0, morph = 1, prevData = null;
+  const mouse = {x:-999, y:-999, tx:0, ty:0, active:false};
+  const drawWord = w => {
+    octx.clearRect(0,0,cols,rows);
+    octx.fillStyle = '#fff';
+    let fs = rows*.78; octx.font = `900 ${fs}px Fraunces, serif`;
+    const mw = octx.measureText(w).width; if (mw > cols*.9) { fs *= cols*.9/mw; octx.font = `900 ${fs}px Fraunces, serif`; }
+    octx.textAlign = 'center'; octx.textBaseline = 'middle';
+    octx.fillText(w, cols/2, rows/2 + fs*.04);
+    const id = octx.getImageData(0,0,cols,rows).data, a = new Float32Array(cols*rows);
+    for (let i=0;i<a.length;i++) a[i] = id[i*4+3]/255;
+    return a;
+  };
+  const resize = () => {
+    dpr = Math.min(devicePixelRatio||1, 2);
+    W = c.offsetWidth; H = c.offsetHeight;
+    c.width = W*dpr; c.height = H*dpr; ctx.setTransform(dpr,0,0,dpr,0,0);
+    step = W < 600 ? 9 : 11;
+    cols = Math.ceil(W/step); rows = Math.ceil(H/step);
+    off.width = cols; off.height = rows;
+    data = drawWord(words[wi]); prevData = data;
+  };
+  document.fonts.ready.then(resize); resize(); addEventListener('resize', resize);
+  const setPt = e => { const r = c.getBoundingClientRect(); mouse.tx = e.clientX - r.left; mouse.ty = e.clientY - r.top; mouse.active = true; };
+  c.addEventListener('pointermove', setPt);
+  c.addEventListener('pointerdown', e => { setPt(e); next(); });
+  c.addEventListener('pointerleave', () => mouse.active = false);
+  const next = () => { prevData = data; wi = (wi+1) % words.length; data = drawWord(words[wi]); morph = 0; };
+  setInterval(() => { if (!mouse.active) next(); }, 3800);
+  let t = 0, vis = false;
+  new IntersectionObserver(([en]) => vis = en.isIntersecting).observe(c);
+  const frame = () => {
+    requestAnimationFrame(frame); if (!vis) return;
+    t += .03; morph = Math.min(1, morph + .035);
+    if (!mouse.active) { mouse.tx = W*(.5 + .35*Math.sin(t*.6)); mouse.ty = H*(.5 + .3*Math.cos(t*.8)); }
+    if (mouse.x < -900) { mouse.x = mouse.tx; mouse.y = mouse.ty; }
+    mouse.x += (mouse.tx - mouse.x)*.12; mouse.y += (mouse.ty - mouse.y)*.12;
+    ctx.clearRect(0,0,W,H);
+    const R = Math.min(W,H)*.32, R2 = 2*R*R, maxr = step*.56, ease = morph*morph*(3-2*morph);
+    for (let j=0;j<rows;j++) for (let i=0;i<cols;i++){
+      const k = j*cols+i, base = prevData[k]*(1-ease) + data[k]*ease;
+      const x = i*step + step/2, y = j*step + step/2;
+      const dx = x - mouse.x, dy = y - mouse.y, d2 = dx*dx + dy*dy;
+      const b = Math.exp(-d2/R2);
+      const wave = .5 + .5*Math.sin(t*2 - Math.sqrt(d2)*.04);
+      let v = base*(.55 + .45*b) + b*.38*wave + .05;
+      v = Math.min(1, v); const r = v*maxr; if (r < .6) continue;
+      ctx.fillStyle = base > .5 ? `hsl(${38 - b*30},95%,${58 + b*8}%)` : `hsla(${265 - b*20},85%,${62}%,${.35 + b*.5})`;
+      ctx.beginPath(); ctx.arc(x, y, r, 0, 6.2832); ctx.fill();
+    }
+  };
+  frame();
+})();
+
+/* ---------- SKILLS + HOVER PREVIEW ---------- */
+(() => {
+  const skills = [
+    {es:'Reuniones', en:'Meetings', phrase:'“Let me build on that idea.”', tr:'Déjame complementar esa idea.'},
+    {es:'Presentaciones', en:'Presentations', phrase:'“Here’s the big picture.”', tr:'Este es el panorama completo.'},
+    {es:'Entrevistas', en:'Interviews', phrase:'“What I bring to the table is…”', tr:'Lo que yo aporto es…'},
+    {es:'Negociación', en:'Negotiation', phrase:'“Can we meet halfway?”', tr:'¿Podemos llegar a un punto medio?'},
+    {es:'Small talk', en:'Networking', phrase:'“So, what keeps you busy these days?”', tr:'¿Y en qué andas ocupado estos días?'},
+    {es:'Liderazgo', en:'Leadership', phrase:'“I’ll take ownership of this.”', tr:'Yo me hago cargo de esto.'},
+  ];
+  const ul = $('#skills');
+  ul.innerHTML = skills.map((s,i) => `<li class="up" data-i="${i}"><div class="s-row"><span class="s-name">${s.es}</span><span class="s-en">${s.en}</span></div><div class="s-inline"><div>${s.phrase}<span>${s.tr}</span></div></div></li>`).join('');
+  $$('#skills li').forEach(el => io.observe(el));
+  const pv = $('#preview');
+  let x=0,y=0,tx=0,ty=0,on=false;
+  if (isTouch) {
+    ul.addEventListener('click', e => { const li = e.target.closest('li'); if (!li) return; const was = li.classList.contains('open'); $$('#skills li').forEach(l=>l.classList.remove('open')); if (!was) li.classList.add('open'); });
+    $$('#skills li')[0].classList.add('open');
+    return;
+  }
+  ul.addEventListener('pointerover', e => {
+    const li = e.target.closest('li'); if (!li) return;
+    const s = skills[li.dataset.i];
+    $('#pvTag').textContent = s.en; $('#pvPhrase').textContent = s.phrase; $('#pvEs').textContent = s.tr;
+    pv.classList.add('show'); on = true;
+  });
+  ul.addEventListener('pointerleave', () => { pv.classList.remove('show'); on = false; });
+  addEventListener('pointermove', e => { tx = e.clientX + 24; ty = e.clientY - 70; });
+  (function loop(){ requestAnimationFrame(loop); x += (tx-x)*.16; y += (ty-y)*.16;
+    const cx = Math.min(x, innerWidth - 320); pv.style.left = cx+'px'; pv.style.top = y+'px'; })();
+})();
+
+/* ---------- 3D CAROUSEL ---------- */
+(() => {
+  const programs = [
+    {ico:'💼', bg:'#f5b942', n:'Executive English Coaching', d:'Inglés para tu día a día ejecutivo.', badge:'Más pedido'},
+    {ico:'🧭', bg:'#8b5cf6', n:'English Performance Assessment', d:'Sabes exactamente dónde estás y qué sigue.'},
+    {ico:'🗣️', bg:'#ff6b6b', n:'Public Speaking & Executive Presence', d:'Presentas con presencia y calma.'},
+    {ico:'🤝', bg:'#ff8a3d', n:'Business Communication Lab', d:'Emails, llamadas y reuniones sin miedo.'},
+    {ico:'🎯', bg:'#4fd1a5', n:'Interview & Career Accelerator', d:'Llegas a la entrevista listo para ganar.'},
+    {ico:'🧠', bg:'#b495ff', n:'High Performance Mind Training', d:'Foco, memoria y mente en calma.'},
+    {ico:'🎓', bg:'#5aa9ff', n:'Teen Academic Performance Lab', d:'Concentración, escritura e inglés para adolescentes.'},
+    {ico:'📅', bg:'#f5b942', n:'Organization & Habit Training', d:'Hábitos y herramientas para rendir más.'},
+  ];
+  const ring = $('#ring'), stage = $('#stage'), N = programs.length, A = 360/N;
+  ring.innerHTML = programs.map((p,i) => `<div class="pcard" data-i="${i}">
+    <div class="p-top"><span class="p-ico" style="background:${p.bg}22;color:${p.bg}">${p.ico}</span>${p.badge?`<span class="p-badge">${p.badge}</span>`:''}</div>
+    <div><h3>${p.n}</h3><p>${p.d}</p></div></div>`).join('');
+  const cards = $$('.pcard');
+  let R, rot = 0, vel = 0, drag = false, lastX = 0, vis = false;
+  const size = () => { const w = ring.offsetWidth; R = Math.round((w/2) / Math.tan(Math.PI/N)) + 30; };
+  size(); addEventListener('resize', size);
+  new IntersectionObserver(([en]) => vis = en.isIntersecting).observe(stage);
+  stage.addEventListener('pointerdown', e => { drag = true; lastX = e.clientX; vel = 0; stage.setPointerCapture(e.pointerId); });
+  stage.addEventListener('pointermove', e => { if (!drag) return; const dx = e.clientX - lastX; lastX = e.clientX; vel = dx*.25; rot += vel; });
+  const end = () => { drag = false; };
+  stage.addEventListener('pointerup', end); stage.addEventListener('pointercancel', end);
+  const frame = () => {
+    requestAnimationFrame(frame); if (!vis) return;
+    if (!drag) { vel *= .95; rot += vel + (Math.abs(vel) < .2 && !reduce ? -.12 : 0); }
+    ring.style.transform = `translateZ(${-R}px) rotateY(${rot}deg)`;
+    let best = 0, bestCos = -2;
+    cards.forEach((c,i) => {
+      const a = i*A; c.style.transform = `rotateY(${a}deg) translateZ(${R}px)`;
+      const cos = Math.cos((a + rot) * Math.PI/180);
+      c.style.opacity = (.25 + .75*Math.max(0,cos)).toFixed(3);
+      if (cos > bestCos) { bestCos = cos; best = i; }
     });
+    cards.forEach((c,i) => c.classList.toggle('front', i === best));
+  };
+  frame();
+})();
 
-    /* Los botones de cada plan preseleccionan el programa en el formulario */
-    document.querySelectorAll('[data-program]').forEach(a => {
-      a.addEventListener('click', () => { $('#program').value = a.dataset.program; updateWA(); });
-    });
-
-    /* Radar */
-    function tokens(){
-      const cs = getComputedStyle(document.documentElement);
-      return {gold: cs.getPropertyValue('--gold').trim(), muted: cs.getPropertyValue('--muted').trim(), line: cs.getPropertyValue('--line-strong').trim(), soft: cs.getPropertyValue('--gold-soft').trim()};
+/* ---------- WATER RIPPLE (final) ---------- */
+(() => {
+  const c = $('#water'), ctx = c.getContext('2d');
+  let W, H, cur, prev, img, vis = false;
+  const RES = 4;
+  const resize = () => {
+    W = Math.ceil(c.offsetWidth/RES); H = Math.ceil(c.offsetHeight/RES);
+    c.width = W; c.height = H;
+    cur = new Float32Array(W*H); prev = new Float32Array(W*H);
+    img = ctx.createImageData(W,H);
+  };
+  resize(); addEventListener('resize', resize);
+  new IntersectionObserver(([en]) => vis = en.isIntersecting).observe(c);
+  const drop = (x,y,s=420,r=3) => {
+    for (let j=-r;j<=r;j++) for (let i=-r;i<=r;i++){
+      const xx = (x|0)+i, yy = (y|0)+j; if (xx<1||yy<1||xx>=W-1||yy>=H-1) continue;
+      if (i*i+j*j <= r*r) prev[yy*W+xx] += s;
     }
-    function radar(canvas, vals, labels){
-      const k = tokens(), c = canvas.getContext('2d'), w = canvas.width, h = canvas.height;
-      c.clearRect(0,0,w,h);
-      const cx = w/2, cy = h/2, r = Math.min(w,h)*.32, n = vals.length, start = -Math.PI/2;
-      c.font = '600 15px Figtree, Arial'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineWidth = 1;
-      for(let ring=1; ring<=4; ring++){
-        c.beginPath();
-        for(let i=0;i<n;i++){const a=start+i*2*Math.PI/n, x=cx+Math.cos(a)*r*ring/4, y=cy+Math.sin(a)*r*ring/4; i?c.lineTo(x,y):c.moveTo(x,y)}
-        c.closePath(); c.strokeStyle = k.line; c.globalAlpha = ring===4 ? 1 : .55; c.stroke();
-      }
-      c.globalAlpha = 1;
-      labels.forEach((lab,i) => {
-        const a = start+i*2*Math.PI/n;
-        c.beginPath(); c.moveTo(cx,cy); c.lineTo(cx+Math.cos(a)*r, cy+Math.sin(a)*r); c.strokeStyle = k.line; c.globalAlpha = .55; c.stroke(); c.globalAlpha = 1;
-        c.fillStyle = k.muted; c.fillText(lab, cx+Math.cos(a)*(r+48), cy+Math.sin(a)*(r+30));
-      });
-      c.beginPath();
-      vals.forEach((v,i) => {const a=start+i*2*Math.PI/n, rr=r*v/100, x=cx+Math.cos(a)*rr, y=cy+Math.sin(a)*rr; i?c.lineTo(x,y):c.moveTo(x,y)});
-      c.closePath(); c.fillStyle = k.soft; c.fill(); c.strokeStyle = k.gold; c.lineWidth = 2; c.stroke();
-      vals.forEach((v,i) => {const a=start+i*2*Math.PI/n, rr=r*v/100; c.beginPath(); c.arc(cx+Math.cos(a)*rr, cy+Math.sin(a)*rr, 4, 0, Math.PI*2); c.fillStyle = k.gold; c.fill()});
+  };
+  const toLocal = e => { const r = c.getBoundingClientRect(); return [(e.clientX-r.left)/RES, (e.clientY-r.top)/RES]; };
+  let lastMove = 0;
+  c.closest('.final').addEventListener('pointermove', e => { const now = performance.now(); if (now - lastMove < 30) return; lastMove = now; const [x,y] = toLocal(e); drop(x,y,140,2); });
+  c.closest('.final').addEventListener('pointerdown', e => { const [x,y] = toLocal(e); drop(x,y,900,4); });
+  let t = 0;
+  const frame = () => {
+    requestAnimationFrame(frame); if (!vis) return;
+    t++;
+    if (t % 70 === 0) drop(Math.random()*W, Math.random()*H, 500, 3);
+    for (let y=1;y<H-1;y++) for (let x=1;x<W-1;x++){
+      const i = y*W+x;
+      cur[i] = ((prev[i-1]+prev[i+1]+prev[i-W]+prev[i+W])/2 - cur[i]) * .975;
     }
-
-    /* Modo claro / oscuro (mismo botón que la app) */
-    function syncThemeColor(){ document.querySelector('meta[name="theme-color"]').content = document.documentElement.dataset.theme === 'light' ? '#F6F2EA' : '#140E1A' }
-    function applyTheme(t){
-      document.documentElement.dataset.theme = t;
-      syncThemeColor();
-      try { localStorage.setItem('pg_embudo_theme', t); } catch(e){}
-      if(last) radar($('#resultRadar'), data.dims.map(d=>last.scores[d[0]]), data.dims.map(d=>d[1]));
+    const d = img.data;
+    for (let y=1;y<H-1;y++) for (let x=1;x<W-1;x++){
+      const i = y*W+x, sx = cur[i-1]-cur[i+1], sy = cur[i-W]-cur[i+W];
+      const light = clamp((sx + sy)*.9, -120, 160);
+      const vy = y/H, glow = Math.max(0, 1 - Math.hypot(x/W-.5, vy-.55)*1.6);
+      const o = i*4;
+      d[o]   = clamp(9  + glow*30 + light*1.0, 0, 255);
+      d[o+1] = clamp(7  + glow*14 + light*.72, 0, 255);
+      d[o+2] = clamp(14 + glow*42 + light*.35 + Math.abs(sy)*.9, 0, 255);
+      d[o+3] = 255;
     }
-    $('#themeBtn').addEventListener('click', () => applyTheme(document.documentElement.dataset.theme === 'light' ? 'dark' : 'light'));
-    syncThemeColor();
-
-    /* Diagnóstico */
-    function render(){
-      const item = data.questions[current];
-      $('#qmeta').textContent = `Pregunta ${current+1} de ${data.questions.length}`;
-      $('#question').textContent = item[1];
-      $('#progress').style.width = `${current/data.questions.length*100}%`;
-      const opts = $('#options'); opts.innerHTML = '';
-      item[2].forEach((t,i) => {
-        const b = document.createElement('button');
-        b.type = 'button'; b.className = 'option' + (answers[current]===i ? ' active' : ''); b.textContent = t;
-        b.setAttribute('aria-pressed', String(answers[current]===i));
-        b.onclick = () => { answers[current]=i; render(); if(current<data.questions.length-1) setTimeout(()=>{current++;render()},160) };
-        opts.appendChild(b);
-      });
-      $('#prev').disabled = current===0; $('#prev').style.opacity = current ? 1 : .45;
-      $('#next').textContent = current===data.questions.length-1 ? 'Ver mi resultado' : 'Siguiente';
-    }
-
-    function calc(){
-      const ds = Object.fromEntries(data.dims.map(d=>[d[0],[]]));
-      data.questions.forEach((it,i)=>{ if(answers[i]!=null) ds[it[0]].push(answers[i]+1) });
-      const scores = {};
-      data.dims.forEach(d=>{ const a=ds[d[0]], avg=a.length ? a.reduce((x,y)=>x+y,0)/a.length : 1; scores[d[0]] = Math.round(avg/5*100) });
-      const raw = Object.values(answers).reduce((s,v)=>s+v+1,0);
-      const total = Math.round(raw/(data.questions.length*5)*100);
-      const level = data.levels.find(l=>total>=l[0]&&total<=l[1]) || data.levels[0];
-      const weak = data.dims.map(d=>({key:d[0],label:d[1],score:scores[d[0]]})).sort((a,b)=>a.score-b.score)[0];
-      const rec = total < 46
-        ? {name:'Sistema Automático · USD 27', why:'Primero construyes la base con tu hoja de ruta, la app y el seguimiento. Cuando estés listo, los USD 27 se descuentan de la Transformación.', program:'Sistema Automático (USD 27)'}
-        : {name:'Transformation · 12 semanas', why:'Tu base permite trabajar directamente con situaciones de tu trabajo. Con 3 horas por semana atacamos primero tu ' + weak.label.toLowerCase() + '.', program:'Transformation 12 semanas (3 h/semana)'};
-      return {scores,total,level,weak,rec};
-    }
-
-    function show(){
-      if(Object.keys(answers).length < data.questions.length){ alert('Responde todas las preguntas para ver tu resultado.'); return }
-      last = calc();
-      $('#quiz').style.display = 'none'; $('#result').style.display = 'block';
-      $('#level').textContent = `Nivel estimado ${last.level[2]}`;
-      $('#rtitle').textContent = last.level[3];
-      $('#rcopy').textContent = `Puntaje global: ${last.total} de 100. Tu primera prioridad de entrenamiento es ${last.weak.label.toLowerCase()}. Es un punto de partida orientativo, no un examen oficial.`;
-      $('#rec').innerHTML = `<b>Te recomiendo: ${last.rec.name}</b><span>${last.rec.why}</span>`;
-      const meter = $('#meter'); meter.innerHTML = '';
-      data.dims.forEach(d=>{ const s=last.scores[d[0]]; meter.insertAdjacentHTML('beforeend', `<div class="meter-row"><span>${d[1]}</span><div class="meter-track"><span style="width:${s}%"></span></div><span>${s}</span></div>`) });
-      radar($('#resultRadar'), data.dims.map(d=>last.scores[d[0]]), data.dims.map(d=>d[1]));
-      $('#program').value = last.rec.program;
-      updateWA();
-      $('#result').scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
-    }
-
-    function waURL(msg){ return `https://wa.me/${CONFIG.phone.replace(/\D/g,'')}?text=${encodeURIComponent(msg)}` }
-
-    function updateWA(){
-      const name = $('#name').value.trim(), program = $('#program').value, goal = $('#goal').value, note = $('#note').value.trim();
-      let msg = 'Hola Prof Germandario. Quiero información para empezar.';
-      if(name) msg += '\nNombre: ' + name;
-      if(program) msg += '\nPrograma: ' + program;
-      if(goal) msg += '\nMeta: ' + goal;
-      if(note) msg += '\nCuando hablo inglés: ' + note;
-      if(last) msg += `\nMi diagnóstico: ${last.level[2]} (${last.total}/100). Prioridad: ${last.weak.label}.`;
-      $('#waLead').href = waURL(msg);
-      $('#waResult').href = waURL(msg);
-    }
-
-    /* Botones que compran el Sistema Automático */
-    function sistemaLink(){ return CONFIG.checkoutSistema || waURL('Hola Prof Germandario. Quiero comprar el Sistema Automático de USD 27.') }
-
-    $('#prev').onclick = () => { if(current>0){ current--; render() } };
-    $('#next').onclick = () => { if(answers[current]==null){ alert('Elige una respuesta para continuar.'); return } current<data.questions.length-1 ? (current++, render()) : show() };
-    $('#restart').onclick = () => { for(const k in answers) delete answers[k]; current=0; last=null; $('#result').style.display='none'; $('#quiz').style.display='grid'; render(); $('#quiz').scrollIntoView({behavior:'smooth'}) };
-    ['name','program','goal','note'].forEach(id => { const el=$('#'+id); el.addEventListener('input', updateWA); el.addEventListener('change', updateWA) });
-
-    document.querySelectorAll('.js-sistema').forEach(a => { a.href = sistemaLink() });
-    render(); updateWA();
-  </script>
+    ctx.putImageData(img,0,0);
+    const tmp = prev; prev = cur; cur = tmp;
+  };
+  frame();
+})();
+</script>
 </body>
 </html>

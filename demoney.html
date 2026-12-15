@@ -779,6 +779,16 @@ body.rp-fullscreen .rpbox{height:calc(100vh - 170px);min-height:220px}
 @media (min-width:1024px){
   .rpbox{height:min(68vh,680px)}
 }
+
+/* ---------- checklist antes de operar ---------- */
+.preck{margin-bottom:12px;background:var(--plate2)}
+.pkrows{display:flex;flex-direction:column;gap:4px;margin:8px 0 2px}
+.pkr{display:grid;grid-template-columns:auto 1fr auto;gap:8px;font-size:11px;align-items:baseline}
+.pkr>span{white-space:nowrap}
+.pkr .sma20{color:var(--amber)} .pkr .sma50{color:var(--purple2)} .pkr .sma200{color:var(--sky)}
+.pkx{font-family:var(--m);font-size:11px;display:flex;flex-direction:column;gap:3px}
+.pkc{margin-bottom:8px}
+.pkwarn{font-size:11.5px;color:var(--amber);margin-top:10px;line-height:1.45}
 </style>
 </head>
 <body>
@@ -5541,6 +5551,245 @@ DL.closeSheet = function (pos, px) {
    TRADE BUILDER — jerarquía símbolo → precio → cantidad
    ============================================================ */
 DL.tradeSym = null;
+/* ============================================================
+   CHECKLIST ANTES DE OPERAR — recordatorio, no bloquea
+   1) Automático: SMA 20 / 50 / 200 calculadas sobre velas de 30 MINUTOS
+      (no las diarias): inclinación, cruces y orden entre ellas.
+   2) Tus reglas: lista editable (DL.S.profile.checklist), viaja con tu cuenta.
+   Lo que marcaste queda guardado en la operación y en el diario.
+   ============================================================ */
+DL.CHECK_DEFAULT = function () {
+  return [
+    T("Revisé noticias o resultados próximos del activo", "Checked news or upcoming earnings"),
+    T("El stop está donde mi idea queda invalidada", "The stop is where my idea is invalidated"),
+    T("El tamaño respeta mi riesgo máximo por operación", "Size respects my max risk per trade")
+  ];
+};
+DL.myChecklist = function () {
+  var c = DL.S.profile.checklist;
+  return Array.isArray(c) ? c : DL.CHECK_DEFAULT();
+};
+
+DL.PRECK = (function () {
+  var data = {}, loading = {}, fail = {}, checks = {}, mounts = [];
+  var SLOPE_BARS = 8;          // pendiente medida en las últimas 8 velas de 30 min = 4 horas
+  var CROSS_BARS = 26;         // cruces recientes: últimas 26 velas ≈ 2 sesiones de acciones
+  var FLAT = 0.05;             // menos de ±0,05 % en 4 h = plana
+
+  function load(sym, force) {
+    if (!sym || loading[sym]) return;
+    if (!force && data[sym] && Date.now() - data[sym].at < 4 * 60000) return;
+    if (!force && fail[sym] && Date.now() - fail[sym] < 90000) return;
+    loading[sym] = true;
+    var now = Date.now();
+    // 30 días de velas de 30 min: suficientes para que la SMA 200 exista (≈ 15 sesiones)
+    DL.MKT.range(sym, "30m", now - 30 * 864e5, now, !!force).then(function (d) {
+      loading[sym] = false; delete fail[sym];
+      data[sym] = { d: d, at: Date.now(), a: analyze(d.bars) };
+      paintAll();
+    }).catch(function () {
+      loading[sym] = false; fail[sym] = Date.now(); paintAll();
+    });
+  }
+
+  /* ---------- lectura de las tres medias ---------- */
+  function analyze(bars) {
+    var n = bars.length, px = bars[n - 1].c, I = DL.IND, s = {};
+    [20, 50, 200].forEach(function (p) {
+      var a = I.sma(bars, p), v = a[n - 1], v0 = a[n - 1 - SLOPE_BARS];
+      var slope = (v != null && v0 != null) ? ((v - v0) / v0) * 100 : null;
+      s[p] = { arr: a, v: v, slope: slope, dir: slope == null ? 0 : slope > FLAT ? 1 : slope < -FLAT ? -1 : 0,
+               above: v != null ? px > v : null };
+    });
+    var crosses = [];
+    [[20, 50], [50, 200], [20, 200]].forEach(function (pr) {
+      var A = s[pr[0]].arr, B = s[pr[1]].arr;
+      for (var i = n - 1; i > Math.max(0, n - 1 - CROSS_BARS); i--) {
+        if (A[i] == null || B[i] == null || A[i - 1] == null || B[i - 1] == null) break;
+        var now = A[i] - B[i], before = A[i - 1] - B[i - 1];
+        if ((now > 0 && before <= 0) || (now < 0 && before >= 0)) {
+          crosses.push({ fast: pr[0], slow: pr[1], up: now > 0, ago: n - 1 - i, t: bars[i].t });
+          break;                                   // el cruce más reciente de ese par
+        }
+      }
+    });
+    var v20 = s[20].v, v50 = s[50].v, v200 = s[200].v, order = "mixed";
+    if (v20 != null && v50 != null && v200 != null) {
+      if (v20 > v50 && v50 > v200) order = "bull";
+      else if (v20 < v50 && v50 < v200) order = "bear";
+    }
+    return { px: px, s: s, crosses: crosses, order: order, n: n, enough: v200 != null };
+  }
+
+  function arrow(dir) { return dir > 0 ? "↗" : dir < 0 ? "↘" : "→"; }
+  function dirTxt(dir) { return dir > 0 ? T("subiendo", "rising") : dir < 0 ? T("bajando", "falling") : T("plana", "flat"); }
+  function agoTxt(bars) {
+    var m = bars * 30;
+    return m < 60 ? m + " min" : Math.floor(m / 60) + " h" + (m % 60 ? " " + (m % 60) + " min" : "");
+  }
+  function verdict(a) {
+    var up = [20, 50, 200].filter(function (p) { return a.s[p].dir > 0; }).length;
+    var dn = [20, 50, 200].filter(function (p) { return a.s[p].dir < 0; }).length;
+    if (a.order === "bull" && up >= 2) return { cls: "pos", t: T("Alcista y ordenada: SMA 20 > 50 > 200 con pendiente hacia arriba.", "Bullish and aligned: SMA 20 > 50 > 200, sloping up.") };
+    if (a.order === "bear" && dn >= 2) return { cls: "neg", t: T("Bajista y ordenada: SMA 20 < 50 < 200 con pendiente hacia abajo. Comprar aquí es ir contra la corriente.", "Bearish and aligned: SMA 20 < 50 < 200, sloping down. Buying here is going against the current.") };
+    if (a.order === "bull") return { cls: "warn", t: T("Medias en orden alcista, pero perdiendo inclinación: el impulso se está enfriando.", "Averages in bullish order, but losing slope: momentum is cooling.") };
+    if (a.order === "bear") return { cls: "warn", t: T("Medias en orden bajista, pero aplanándose: posible giro, todavía sin confirmar.", "Averages in bearish order, but flattening: possible turn, not confirmed yet.") };
+    return { cls: "warn", t: T("Medias mezcladas: no hay tendencia clara en 30 min. Espera a que se ordenen o a un cruce.", "Mixed averages: no clear 30-min trend. Wait for them to line up or for a cross.") };
+  }
+
+  /* ---------- pintura ---------- */
+  function html(sym) {
+    var st = data[sym], items = DL.myChecklist(), ck = checks[sym] || (checks[sym] = {});
+    var h = '<section class="card preck"><div class="head" style="margin-bottom:8px"><h3>' +
+      DL.esc(T("Checklist antes de entrar", "Pre-trade checklist")) + "</h3>" +
+      '<span class="eyebrow" data-pk="count"></span></div>';
+
+    h += '<div class="eyebrow" style="margin-bottom:6px">' + DL.esc(T("SMA 20 / 50 / 200 · velas de 30 min", "SMA 20 / 50 / 200 · 30-min candles")) + "</div>";
+    if (!st) {
+      h += fail[sym]
+        ? '<p class="mute" style="font-size:12px;margin-bottom:8px">' + DL.esc(T("No pude traer las velas de 30 min ahora. ", "Couldn't load the 30-min candles right now. ")) +
+          '<button type="button" class="btn sm" data-pk="retry">' + DL.esc(T("Reintentar", "Retry")) + "</button></p>"
+        : '<p class="mute" style="font-size:12px;margin-bottom:8px"><span class="spin"></span> ' + DL.esc(T("Cargando velas de 30 min…", "Loading 30-min candles…")) + "</p>";
+    } else {
+      var a = st.a, V = verdict(a);
+      h += '<div class="chartbox"><canvas data-pk="cv"></canvas></div>';
+      if (!a.enough) {
+        h += '<p style="font-size:11px;color:var(--amber);margin:6px 0">' + DL.esc(T("Aún no hay suficientes velas para la SMA 200 en 30 min (" + a.n + " de 200).", "Not enough candles yet for the 30-min SMA 200 (" + a.n + " of 200).")) + "</p>";
+      }
+      h += '<div class="pkrows">' + [20, 50, 200].map(function (p) {
+        var x = a.s[p];
+        return '<div class="pkr"><span><b class="n sma' + p + '">SMA ' + p + "</b> " +
+          '<span class="n">' + (x.v == null ? "—" : DL.px(x.v)) + "</span></span>" +
+          '<span class="n ' + (x.dir > 0 ? "pos" : x.dir < 0 ? "neg" : "mute") + '">' + arrow(x.dir) + " " + DL.esc(dirTxt(x.dir)) +
+          (x.slope == null ? "" : " " + DL.pct(x.slope, 2)) + "</span>" +
+          '<span class="' + (x.above == null ? "mute" : x.above ? "pos" : "neg") + '">' +
+          DL.esc(x.above == null ? "—" : x.above ? T("precio encima", "price above") : T("precio debajo", "price below")) + "</span></div>";
+      }).join("") + "</div>";
+      h += '<p style="font-size:10.5px;color:var(--faint);margin:2px 0 8px">' + DL.esc(T("Pendiente = cambio de la media en las últimas 4 horas (8 velas).", "Slope = change of the average over the last 4 hours (8 candles).")) + "</p>";
+      h += '<div class="pkx">' + (a.crosses.length
+        ? a.crosses.map(function (c) {
+            return '<div class="' + (c.up ? "pos" : "neg") + '">' + (c.up ? "✕↑ " : "✕↓ ") +
+              DL.esc(T("SMA " + c.fast + (c.up ? " cruzó SOBRE " : " cruzó BAJO ") + "SMA " + c.slow + " hace " + agoTxt(c.ago),
+                       "SMA " + c.fast + (c.up ? " crossed ABOVE " : " crossed BELOW ") + "SMA " + c.slow + " " + agoTxt(c.ago) + " ago")) +
+              (c.fast === 50 && c.slow === 200 ? " · " + DL.esc(c.up ? T("cruce dorado", "golden cross") : T("cruce de la muerte", "death cross")) : "") + "</div>";
+          }).join("")
+        : '<div class="mute">' + DL.esc(T("Sin cruces entre medias en las últimas ~2 sesiones.", "No crosses between averages in the last ~2 sessions.")) + "</div>") + "</div>";
+      h += '<div class="note" style="margin:8px 0 10px"><b class="' + V.cls + '">' + DL.esc(T("Lectura: ", "Reading: ")) + "</b>" + DL.esc(V.t) + "</div>";
+    }
+
+    h += '<label class="chk pkc"><input type="checkbox" data-pk="sma"' + (ck.sma ? " checked" : "") + "> " +
+      DL.esc(T("Revisé las SMA 20/50/200 en 30 min: inclinación y cruces", "I reviewed the 30-min SMA 20/50/200: slope and crosses")) + "</label>";
+    items.forEach(function (txt, i) {
+      h += '<label class="chk pkc"><input type="checkbox" data-pk="i' + i + '"' + (ck["i" + i] ? " checked" : "") + "> " + DL.esc(txt) + "</label>";
+    });
+    h += '<button type="button" class="btn sm g" data-pk="edit" style="margin-top:4px">✎ ' + DL.esc(T("Editar mis reglas", "Edit my rules")) + "</button>";
+    return h + "</section>";
+  }
+
+  function counts(sym) {
+    var ck = checks[sym] || {}, items = DL.myChecklist();
+    var total = 1 + items.length, done = (ck.sma ? 1 : 0);
+    items.forEach(function (_, i) { if (ck["i" + i]) done++; });
+    return { done: done, total: total };
+  }
+
+  function paintInto(m) {
+    m.el.innerHTML = html(m.sym);
+    var c = counts(m.sym), cnt = m.el.querySelector('[data-pk="count"]');
+    if (cnt) cnt.textContent = c.done + "/" + c.total + T(" revisados", " checked");
+    var st = data[m.sym], cv = m.el.querySelector('[data-pk="cv"]');
+    if (st && cv) {
+      DL.CH.candles(cv, { bars: st.d.bars, sma: [20, 50, 200], count: Math.min(st.d.bars.length, 78), height: 170, volume: false, intraday: true });
+    }
+    DL.$$('input[data-pk]', m.el).forEach(function (x) {
+      x.onchange = function () {
+        DL._tradeTouched = true;                       // que un refresco de fondo no borre lo marcado
+        (checks[m.sym] || (checks[m.sym] = {}))[x.dataset.pk] = x.checked;
+        var c2 = counts(m.sym);
+        if (cnt) cnt.textContent = c2.done + "/" + c2.total + T(" revisados", " checked");
+        if (m.onChange) m.onChange(c2);
+      };
+    });
+    var r = m.el.querySelector('[data-pk="retry"]');
+    if (r) r.onclick = function () { DL.MKT.wake(); delete fail[m.sym]; load(m.sym, true); paintInto(m); };
+    var e = m.el.querySelector('[data-pk="edit"]');
+    if (e) e.onclick = function () {
+      DL.checklistSheet(function () {
+        checks[m.sym] = { sma: (checks[m.sym] || {}).sma };   // la lista cambió: se vuelven a marcar tus reglas
+        paintInto(m);
+      });
+    };
+    if (m.onChange) m.onChange(c);
+  }
+  function paintAll() {
+    mounts = mounts.filter(function (m) { return document.body.contains(m.el); });
+    mounts.forEach(paintInto);
+  }
+
+  function mount(el, sym, onChange) {
+    if (!el || !sym) return;
+    var m = { el: el, sym: sym, onChange: onChange };
+    mounts = mounts.filter(function (x) { return document.body.contains(x.el) && x.el !== el; });
+    mounts.push(m);
+    paintInto(m);
+    load(sym, false);
+  }
+
+  /* foto del checklist para guardar con la operación */
+  function snapshot(sym) {
+    var ck = checks[sym] || {}, items = DL.myChecklist(), st = data[sym];
+    var c = counts(sym), missing = [];
+    if (!ck.sma) missing.push(T("SMA 30 min", "30-min SMA"));
+    items.forEach(function (t, i) { if (!ck["i" + i]) missing.push(t); });
+    var sma = null;
+    if (st) {
+      sma = { order: st.a.order, at: st.at };
+      [20, 50, 200].forEach(function (p) { sma[p] = { v: st.a.s[p].v, dir: st.a.s[p].dir, slope: st.a.s[p].slope }; });
+      sma.verdict = verdict(st.a).t;
+    }
+    return { done: c.done, total: c.total, missing: missing, sma: sma, t: Date.now() };
+  }
+  function reset(sym) { delete checks[sym]; }
+
+  return { mount: mount, snapshot: snapshot, reset: reset, counts: counts, _data: data };
+})();
+
+/* editor de tus reglas — se guarda en el perfil (sincroniza entre dispositivos) */
+DL.checklistSheet = function (after) {
+  var list = DL.myChecklist().slice();
+  var body = DL.el("<div></div>");
+  function paint() {
+    body.innerHTML = '<p style="font-size:12px;color:var(--muted);line-height:1.5;margin-bottom:10px">' +
+      DL.esc(T("El punto de las SMA de 30 min siempre está. Aquí agregas tus otras reglas antes de comprar.",
+               "The 30-min SMA item is always there. Add your other pre-buy rules here.")) + "</p>" +
+      list.map(function (t, i) {
+        return '<div class="listrow"><span style="font-size:13px">' + DL.esc(t) + "</span>" +
+          '<button type="button" class="btn sm dngr" data-del="' + i + '">✕</button></div>';
+      }).join("") +
+      '<div class="row" style="gap:7px;margin-top:10px"><input type="text" id="ckNew" maxlength="90" style="flex:1" placeholder="' +
+      DL.esc(T("Ej. El volumen está sobre el promedio", "e.g. Volume is above average")) + '">' +
+      '<button type="button" class="btn sm p" id="ckAdd">' + DL.esc(T("Agregar", "Add")) + "</button></div>";
+    DL.$$("[data-del]", body).forEach(function (b) { b.onclick = function () { list.splice(+b.dataset.del, 1); paint(); }; });
+    var inp = body.querySelector("#ckNew");
+    function add() { var v = inp.value.trim(); if (!v) return; list.push(v); paint(); body.querySelector("#ckNew").focus(); }
+    body.querySelector("#ckAdd").onclick = add;
+    inp.onkeydown = function (e) { if (e.key === "Enter") { e.preventDefault(); add(); } };
+  }
+  paint();
+  var foot = DL.el('<div class="row" style="margin-top:14px;justify-content:space-between"></div>');
+  var rs = DL.el('<button class="btn sm g" type="button"></button>'); rs.textContent = T("Restaurar sugeridas", "Restore suggested");
+  var ok = DL.el('<button class="btn p" type="button"></button>'); ok.textContent = T("Guardar", "Save");
+  rs.onclick = function () { list = DL.CHECK_DEFAULT(); paint(); };
+  ok.onclick = function () {
+    DL.S.profile.checklist = list;
+    DL.save(); s.close(); DL.toast(T("Checklist guardado", "Checklist saved"));
+    if (after) after();
+  };
+  foot.appendChild(rs); foot.appendChild(ok);
+  var s = DL.sheet(T("Mi checklist antes de operar", "My pre-trade checklist"), body, foot);
+};
+
+
 DL.VIEW_tradeStocks = function (root) {
   DL._tradeTouched = false;
   var P = DL.ENG.portfolio(DL.prices());
@@ -5584,6 +5833,7 @@ DL.VIEW_tradeStocks = function (root) {
       "</div>";
   }
 
+  html += '<div id="preck"></div>';
   html += '<div class="grid g2" style="margin-bottom:12px">' +
     '<div class="fld"><label for="tpx">2 · ' + DL.esc(T("Precio", "Price")) + '</label><input type="number" step="0.01" id="tpx" value="' +
     (d ? d.price.toFixed(2) : "") + '"></div>' +
@@ -5612,6 +5862,7 @@ DL.VIEW_tradeStocks = function (root) {
   html += '<div id="riskOut"></div>';
   html += '<div class="fld" style="margin-top:12px"><label for="tthesis">' + DL.esc(T("Tu tesis en una frase", "Your thesis in one sentence")) + "</label>" +
     '<textarea id="tthesis" placeholder="' + DL.esc(T("Qué crees que va a pasar y por qué.", "What you think will happen and why.")) + '"></textarea></div>';
+  html += '<div id="preckNote"></div>';
   html += '<button class="btn p blk" id="tgo" style="margin-top:12px">' + DL.esc(T("Registrar operación simulada", "Log simulated trade")) + "</button>";
   html += "</section>";
 
@@ -5620,6 +5871,16 @@ DL.VIEW_tradeStocks = function (root) {
   var elSym = DL.$("#tsym", root), elPx = DL.$("#tpx", root), elQty = DL.$("#tqty", root),
       elStop = DL.$("#tstop", root), elTgt = DL.$("#ttgt", root), out = DL.$("#riskOut", root),
       go = DL.$("#tgo", root);
+
+  // checklist: recordatorio (no bloquea). Avisa qué falta justo encima del botón.
+  DL.PRECK.mount(DL.$("#preck", root), sym, function (c) {
+    var n = DL.$("#preckNote", root);
+    if (!n) return;
+    n.innerHTML = c.done < c.total
+      ? '<p class="pkwarn">⚠ ' + DL.esc(T("Te faltan " + (c.total - c.done) + " de " + c.total + " puntos del checklist. Puedes registrar igual: quedará anotado en el diario.",
+                                          (c.total - c.done) + " of " + c.total + " checklist items unchecked. You can still log it: it will be noted in the journal.")) + "</p>"
+      : '<p class="pkwarn" style="color:var(--pos)">✓ ' + DL.esc(T("Checklist completo.", "Checklist complete.")) + "</p>";
+  });
 
   function calc() {
     return DL.ENG.tradeRisk({
@@ -5708,12 +5969,18 @@ DL.VIEW_tradeStocks = function (root) {
       openedAt: Date.now(), status: "open",
       mode: DL.modeId,
       riskPct: c.riskPct, rr: c.rr, costPct: c.costPct,
+      checklist: DL.PRECK.snapshot(elSym.value),
       events: [{ t: Date.now(), k: "entry", px: parseFloat(elPx.value), note: "entry" }]
     };
+    var ckx = p.checklist;
     DL.S.pos.push(p);
     DL.addDiary(p.sym, "entry", T("Compra simulada: ", "Simulated buy: ") + DL.qty(p.qty) + T(" a ", " at ") + DL.money(p.entry) +
       " · stop " + DL.money(p.stop) + (p.target ? " · target " + DL.money(p.target) : "") +
-      (p.thesis ? " · " + p.thesis : ""), p.entry);
+      (p.thesis ? " · " + p.thesis : "") +
+      " · Checklist " + ckx.done + "/" + ckx.total +
+      (ckx.missing.length ? T(" (sin revisar: ", " (not checked: ") + ckx.missing.join("; ") + ")" : "") +
+      (ckx.sma ? T(" · SMA 30 min: ", " · 30-min SMA: ") + ckx.sma.verdict : ""), p.entry);
+    DL.PRECK.reset(p.sym);
     if (!DL.S.watch.some(function (w) { return w.sym === p.sym; })) {
       DL.S.watch.push({ sym: p.sym, name: (DL.data.bySym[p.sym] || {}).name || p.sym, note: "", addedAt: Date.now(), ord: DL.nextWatchOrd() });
     }
@@ -6044,6 +6311,7 @@ DL.settingsSheet = function () {
       "You only need a proxy if your network blocks Yahoo Finance. The app already tries several public ones and remembers the one that worked. Current route: ")) +
     "<b>" + DL.esc(DL.MKT.route()) + "</b> " +
     '<button class="btn sm" type="button" id="sSrc" style="margin-left:6px">' + DL.esc(T("Ver fuentes de datos", "View data sources")) + "</button></div>" +
+    '<button class="btn sm" type="button" id="sCheck" style="margin-top:10px">✓ ' + DL.esc(T("Mi checklist antes de operar", "My pre-trade checklist")) + "</button>" +
     '<div id="sPrev" style="margin-top:12px"></div>' +
     "</div>");
 
@@ -6061,6 +6329,7 @@ DL.settingsSheet = function () {
   }
   ["#sCap", "#sDay", "#sRisk"].forEach(function (s) { body.querySelector(s).oninput = prev; });
   body.querySelector("#sSrc").onclick = function () { DL.sourcesSheet(); };
+  body.querySelector("#sCheck").onclick = function () { DL.checklistSheet(); };
   prev();
 
   var alrtBtn = DL.el('<button class="btn sm" style="margin-top:14px;width:100%"></button>');

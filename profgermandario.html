@@ -217,7 +217,7 @@ header{position:fixed;top:14px;left:0;right:0;z-index:100;display:flex;justify-c
 @media(max-width:760px){.included{grid-template-columns:1fr}}
 
 /* PRICING */
-.pricing{display:grid;grid-template-columns:1fr 1.12fr 1fr;gap:18px;align-items:stretch;max-width:1060px;margin:0 auto}
+.pricing{display:grid;grid-template-columns:1fr 1fr 1.15fr;gap:18px;align-items:stretch;max-width:1060px;margin:0 auto}
 .plan{display:flex;flex-direction:column;border-radius:22px;padding:30px 26px;position:relative;overflow:hidden;transition:transform .5s var(--ease),border-color .4s}
 .plan:hover{transform:translateY(-4px)}
 .plan .tier{font-family:var(--mono);font-size:.68rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
@@ -238,11 +238,15 @@ header{position:fixed;top:14px;left:0;right:0;z-index:100;display:flex;justify-c
 .entry a{color:var(--champagne);border-bottom:1px solid var(--line);padding-bottom:2px}
 .entry a:hover{border-color:var(--gold)}
 .plan .why{font-size:.86rem;color:#B9BFCD;margin-bottom:6px;font-style:italic;font-family:var(--serif);font-weight:300;font-size:1rem;line-height:1.35}
+.plan .hrs{font-size:.92rem;color:var(--ink);margin:14px 0 6px}
+.plan .hrs b{font-family:var(--serif);font-weight:400;font-size:1.3rem;color:var(--ivory)}
+.plan .acc{font-family:var(--mono);font-size:.66rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);padding-bottom:12px;margin-bottom:6px;border-bottom:1px solid var(--hair)}
+.plan .acc span{color:var(--champagne)}
 .plan .badge{position:absolute;top:18px;right:18px;font-family:var(--mono);font-size:.6rem;letter-spacing:.14em;text-transform:uppercase;background:var(--gold);color:var(--void);padding:4px 10px;border-radius:99px}
 .micro{margin-top:14px;font-family:var(--mono);font-size:.7rem;letter-spacing:.06em;color:var(--muted)}
 .founder{margin-top:18px;padding:18px 22px;border:1px dashed var(--line);border-radius:16px;color:var(--muted);font-size:.92rem}
 .founder b{color:var(--champagne)}
-@media(max-width:900px){.pricing{grid-template-columns:1fr;max-width:520px}.plan.star,.plan.star:hover{transform:none}.p-ai{order:1}.p-ex{order:2}.p-bc{order:3}}
+@media(max-width:900px){.pricing{grid-template-columns:1fr;max-width:520px}.plan.star,.plan.star:hover{transform:none}.p-ap{order:1}.p-in{order:2}.p-es{order:3}}
 
 /* CALC */
 .calc{margin-top:48px;display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:center;border-radius:22px;padding:34px}
@@ -350,7 +354,7 @@ footer a:hover{color:var(--champagne)}
   <canvas id="aurora" aria-hidden="true"></canvas>
   <div class="wrap hero-grid">
     <div>
-      <div class="pill rv"><i></i><span id="pillTxt">Admisiones 2027 · Máximo 8 clientes en acompañamiento privado</span></div>
+      <div class="pill rv"><i></i><span id="pillTxt">Admisiones 2027 · Solo 5 cupos en Autoridad Privada</span></div>
       <h1 class="mr"><span class="ml"><span>Tu inglés no es el problema.</span></span><span class="ml"><span class="l2"><em class="g" id="scrambleH">Tu autoridad en inglés, sí.</em></span></span></h1>
       <p class="lead rv">12 semanas 1 a 1 para dirigir en inglés como ya diriges en español. Entrenamos idioma y mente sobre tus reuniones reales.</p>
       <div class="cta-row rv">
@@ -445,7 +449,7 @@ footer a:hover{color:var(--champagne)}
 <section id="programa">
   <div class="wrap">
     <div class="sec-head">
-      <p class="eyebrow scr">Autoridad en Inglés · 12 semanas</p>
+      <p class="eyebrow scr">Autoridad Privada · 12 semanas</p>
       <h2 class="mr"><span class="ml"><span>Un recorrido con <em class="g">prueba</em></span></span><span class="ml"><span>en cada etapa</span></span></h2>
       <p class="lead rv">Trabajamos sobre tus reuniones, presentaciones y negociaciones reales. Nada de material genérico.</p>
     </div>
@@ -462,12 +466,12 @@ footer a:hover{color:var(--champagne)}
       <p class="eyebrow scr">Qué incluye</p>
     </div>
     <div class="included">
-      <div class="inc glass spot rv"><div class="ico">I</div><div><h4>24 sesiones privadas de 60 min</h4><p>Dos por semana, en vivo, sobre tus situaciones reales de trabajo.</p></div></div>
+      <div class="inc glass spot rv"><div class="ico">I</div><div><h4>20 horas en vivo al mes</h4><p>5 h por semana, 1 a 1, sobre tus situaciones reales de trabajo.</p></div></div>
       <div class="inc glass spot rv"><div class="ico">II</div><div><h4>Grabaciones día 1, semana 4 y semana 12</h4><p>Tu progreso no se supone; se escucha.</p></div></div>
-      <div class="inc glass spot rv"><div class="ico">III</div><div><h4>Feedback de voz entre sesiones</h4><p>Practicas 5 minutos, me envías un audio, recibes corrección puntual.</p></div></div>
+      <div class="inc glass spot rv"><div class="ico">III</div><div><h4>WhatsApp directo diario</h4><p>Practicas, me envías un audio y recibes corrección puntual. Todos los días hábiles.</p></div></div>
       <div class="inc glass spot rv"><div class="ico">IV</div><div><h4>Protocolo anti-bloqueo</h4><p>Meditación y respiración para hablar con calma bajo presión.</p></div></div>
-      <div class="inc glass spot bonus rv"><div class="ico">V</div><div><h4>Sesión de emergencia</h4><p>30 minutos de preparación antes de una reunión, entrevista o presentación clave.</p></div></div>
-      <div class="inc glass spot bonus rv"><div class="ico">VI</div><div><h4>Frases de autoridad de tu industria</h4><p>Biblioteca a medida para tecnología, finanzas, ciberseguridad o tu sector.</p></div></div>
+      <div class="inc glass spot bonus rv"><div class="ico">V</div><div><h4>2 preparaciones al mes</h4><p>Ensayamos antes de tu reunión, entrevista o presentación real.</p></div></div>
+      <div class="inc glass spot bonus rv"><div class="ico">VI</div><div><h4>Reprogramación prioritaria</h4><p>Tu agenda cambia; tu proceso no se detiene. Primero en la fila para mover tu sesión.</p></div></div>
     </div>
   </div>
 </section>
@@ -478,33 +482,39 @@ footer a:hover{color:var(--champagne)}
     <div class="sec-head">
       <p class="eyebrow scr">Inversión</p>
       <h2 class="mr"><span class="ml"><span>Elige la <em class="g">profundidad</em></span></span><span class="ml"><span>que necesitas</span></span></h2>
-      <p class="lead rv">Todos los caminos empiezan con un diagnóstico. Las propuestas se confirman en una conversación personal.</p>
+      <p class="lead rv">La hora vale lo mismo en todos los planes: <span id="horaTxt"></span>. Lo que cambia es cuánto te acompaño entre clases.</p>
     </div>
     <div class="pricing">
-      <div class="plan glass spot rv p-bc">
-        <span class="tier">Intensivo</span><h3>Bilingual Command</h3>
-        <div class="price">$480</div><div class="terms">USD · 2 semanas</div>
-        <p class="why">Dos semanas intensivas para una fecha que no se mueve.</p>
-        <ul><li>10 sesiones de 60–75 min</li><li>Dos sesiones por capa</li><li>Se descuenta si pasas a Autoridad en Inglés</li></ul>
-        <a class="btn btn-ghost" href="#aplicar" data-plan="Bilingual Command">Aplicar</a>
+      <div class="plan glass spot rv p-es">
+        <span class="tier">Base</span><h3>Esencial</h3>
+        <div class="price" data-k="esencial"></div><div class="terms">USD / mes</div>
+        <p class="why">Constancia semanal para avanzar sin pausa.</p>
+        <div class="hrs"><b>12 h</b> al mes · 3 h por semana</div>
+        <div class="acc">Acompañamiento: <span>solo clases</span></div>
+        <ul><li>Clases 1 a 1, nunca en grupo</li><li>Método de las 5 Capas</li></ul>
+        <a class="btn btn-ghost" href="#aplicar" data-plan="Esencial">Aplicar</a>
       </div>
-      <div class="plan glass spot star rv p-ai">
-        <span class="badge">Recomendado</span>
-        <span class="tier">Programa principal</span><h3>Autoridad en Inglés</h3>
-        <div class="price">$3,000</div><div class="terms">USD · o 3 pagos de $1,000</div>
-        <p class="why">Para quien ya entiende todo y ahora necesita dirigir.</p>
-        <ul><li>12 semanas · 2 sesiones de 60 min por semana</li><li>Grabaciones día 1, semana 4 y semana 12</li><li>Feedback de voz entre sesiones</li><li>Sesión de emergencia + frases de industria</li><li>Garantía de la semana 4</li></ul>
-        <a class="btn btn-gold" href="#aplicar" data-plan="Autoridad en Inglés">Aplicar</a>
+      <div class="plan glass spot rv p-in">
+        <span class="tier">Ritmo alto</span><h3>Intensivo</h3>
+        <div class="price" data-k="intensivo"></div><div class="terms">USD / mes</div>
+        <p class="why">Más horas y un plan hecho para tu meta.</p>
+        <div class="hrs"><b>16 h</b> al mes · 4 h por semana</div>
+        <div class="acc">Acompañamiento: <span>personalizado</span></div>
+        <ul><li>Plan a la medida de tu trabajo</li><li>Feedback entre clases</li><li>Meditaciones guiadas</li><li>Método de las 5 Capas</li></ul>
+        <a class="btn btn-ghost" href="#aplicar" data-plan="Intensivo">Aplicar</a>
       </div>
-      <div class="plan glass spot rv p-ex">
-        <span class="tier">Premium</span><h3>Executive</h3>
-        <div class="price">$4,500</div><div class="terms">USD · 12 semanas</div>
-        <p class="why">Para agendas de alto riesgo: más horas y preparación antes de cada evento.</p>
-        <ul><li>3 h/semana 1 a 1</li><li>Simulación de tus reuniones reales</li><li>Preparación antes de cada evento clave</li><li>Todo lo de Autoridad en Inglés</li></ul>
-        <a class="btn btn-ghost" href="#aplicar" data-plan="Executive">Aplicar</a>
+      <div class="plan glass spot star rv p-ap">
+        <span class="badge" id="apBadge">Solo 5 cupos</span>
+        <span class="tier">Premium · Dedicado</span><h3>Autoridad Privada</h3>
+        <div class="price" data-k="premium"></div><div class="terms" id="apTerms"></div>
+        <p class="why">Para quien necesita dirigir en inglés ya, con el profe a su lado.</p>
+        <div class="hrs"><b>20 h</b> al mes · 5 h por semana</div>
+        <div class="acc">Acompañamiento: <span>dedicado</span></div>
+        <ul><li>Todo lo del Intensivo</li><li>WhatsApp directo diario</li><li>2 preparaciones al mes antes de reuniones reales</li><li>Reprogramación prioritaria</li><li>Grabaciones día 1, semana 4 y semana 12</li><li>Garantía de la semana 4</li></ul>
+        <a class="btn btn-gold" href="#aplicar" data-plan="Autoridad Privada">Aplicar</a>
       </div>
     </div>
-    <p class="entry rv">¿Aún no es tu momento? Empieza con el <a id="entryLink" href="#aplicar">Sistema de entrada · $25 USD</a> y la meditación de preparación.</p>
+    <p class="entry rv">¿Quieres probar primero? <a id="entryLink" href="#aplicar">Sistema de entrada · $25 USD</a> con la meditación de preparación, y sesiones sueltas de <span id="sueltaTxt"></span>.</p>
     <p class="founder rv" id="founder"></p>
 
     <div class="calc glass rv">
@@ -540,8 +550,8 @@ footer a:hover{color:var(--champagne)}
       <div class="seal"><canvas id="halftone" aria-hidden="true"></canvas><span class="cap">semanas de prueba</span></div>
       <div>
         <p class="eyebrow scr">Garantía</p>
-        <h2 style="margin:14px 0 16px">Si en la semana 4 no escuchas la diferencia, <em class="g">no pagas el resto.</em></h2>
-        <p class="lead">Comparamos tu grabación de la semana 4 con la del día 1. Si no notas un cambio, no se cobran los pagos 2 y 3. Sin preguntas.</p>
+        <h2 style="margin:14px 0 16px">Autoridad Privada: si en la semana 4 no escuchas la diferencia, <em class="g">no pagas el resto.</em></h2>
+        <p class="lead">Comparamos tu grabación de la semana 4 con la del día 1. Si no notas un cambio, no se cobran los meses 2 y 3.</p>
       </div>
     </div>
   </div>
@@ -556,7 +566,7 @@ footer a:hover{color:var(--champagne)}
         <li>Trabajas en o con una empresa global: tecnología, finanzas, consultoría, ciberseguridad</li>
         <li>Tienes nivel B1–C1: entiendes, pero no diriges en inglés</li>
         <li>Tienes una promoción, entrevista, reubicación o negociación en el horizonte</li>
-        <li>Puedes comprometer 2 h en vivo por semana + práctica breve entre sesiones</li>
+        <li>Puedes comprometer de 3 a 5 h en vivo por semana + práctica breve entre sesiones</li>
       </ul></div>
       <div class="card glass no rv"><h3>No es para ti si…</h3><ul>
         <li>Estás empezando desde cero</li>
@@ -572,11 +582,11 @@ footer a:hover{color:var(--champagne)}
 <section id="faq">
   <div class="wrap faq">
     <div class="sec-head"><p class="eyebrow scr">Preguntas</p><h2 class="mr"><span class="ml"><span>Lo que suelen <em class="g">preguntar</em></span></span></h2></div>
-    <details class="rv"><summary>¿Las clases son en grupo?</summary><p>No. Todo el trabajo es 1 a 1. Por eso hay un máximo de 8 clientes activos a la vez.</p></details>
+    <details class="rv"><summary>¿Las clases son en grupo?</summary><p>No. Todo el trabajo es 1 a 1, en todos los planes. Por eso Autoridad Privada tiene solo 5 cupos.</p></details>
     <details class="rv"><summary>¿Y si una reunión se cruza con mi sesión?</summary><p>Reagendas con 12 horas de aviso. Y si la reunión es importante, la usamos: para eso está la sesión de emergencia.</p></details>
     <details class="rv"><summary>¿Las sesiones son en inglés o en español?</summary><p>Principalmente en inglés. Uso el español cuando acelera la comprensión de un patrón, nunca como muleta.</p></details>
     <details class="rv"><summary>¿Qué pasa en la llamada de diagnóstico?</summary><p>Una conversación de 30–45 minutos donde grabamos cómo hablas bajo presión, identificamos tu capa más débil y te digo con honestidad si el programa es para ti.</p></details>
-    <details class="rv"><summary>¿Puedo pagar en cuotas?</summary><p>Sí. Autoridad en Inglés se puede pagar en 3 cuotas mensuales de $1,000 USD.</p></details>
+    <details class="rv"><summary>¿Pago por mes o por programa?</summary><p id="faqPago"></p></details>
   </div>
 </section>
 
@@ -609,11 +619,11 @@ footer a:hover{color:var(--champagne)}
       </div>
       <div class="row2">
         <div class="field"><label for="f-country">País</label><input id="f-country" placeholder="Ej. Colombia, España, EE. UU."></div>
-        <div class="field"><label for="f-inv">Si encaja, ¿puedes invertir entre $3,000 y $4,500 USD?</label>
-          <select id="f-inv"><option>Sí</option><option>Sí, en cuotas</option><option>Aún no</option></select></div>
+        <div class="field"><label for="f-inv">¿Qué inversión mensual se ajusta a ti?</label>
+          <select id="f-inv"></select></div>
       </div>
       <div class="field"><label for="f-plan">Programa de interés</label>
-        <select id="f-plan"><option>Autoridad en Inglés</option><option>Executive</option><option>Bilingual Command</option><option>Sistema + Diagnóstico</option><option>No estoy seguro</option></select></div>
+        <select id="f-plan"><option>Autoridad Privada</option><option>Intensivo</option><option>Esencial</option><option>Sistema de entrada + sesión suelta</option><option>No estoy seguro</option></select></div>
       <div class="field"><label for="f-why">¿Qué situación en inglés quieres dominar en los próximos 3 meses?</label><textarea id="f-why" placeholder="Ej. Presentar resultados trimestrales a mi jefe en EE. UU."></textarea></div>
       <button class="btn btn-gold" type="submit" style="justify-content:center">Enviar aplicación →</button>
       <p class="form-note">Sin compromiso. Si no es para ti, te lo diré.</p>
@@ -645,11 +655,19 @@ footer a:hover{color:var(--champagne)}
 const CONFIG = {
   whatsapp: "",        // Número con código de país, solo dígitos. Ej: "573001234567"
   email: "",           // Ej: "hola@profgermandario.com"
-  seatsTotal: 8,       // Cupos máximos de clientes activos
-  seatsTaken: 0,       // Actualiza a mano cuando cierres clientes
-  programPrice: 3000,  // Precio de Autoridad en Inglés (USD)
-  founder: {           // Plazas de caso documentado
-    activo: true,
+  precios: {          // USD
+    hora: 20,          // Tarifa base por hora en todos los planes
+    esencial: 240,     // 12 h × $20 · solo clases (estudiantes actuales siguen en 140)
+    intensivo: 480,    // 16 h × $20 = $320 + $160 de acompañamiento
+    premium: 900,      // 20 h × $20 = $400 + $500 de acompañamiento dedicado
+    premium12: 2450,   // Autoridad Privada, 12 semanas en un solo pago (3 × 900 = 2,700)
+    entrada: 25,       // Sistema automático
+    suelta: 60         // Sesión suelta de 60 min
+  },
+  seatsTotal: 5,       // Cupos de Autoridad Privada
+  seatsTaken: 0,       // Actualiza a mano cuando cierres clientes premium
+  founder: {           // Plazas de caso documentado (apagado: define precio si lo usas)
+    activo: false,
     precio: "$2,400",
     cupos: 5           // Quítalo (activo:false) cuando se llenen
   },
@@ -893,26 +911,38 @@ const rng = $('rng'); const fmt = n => '$' + n.toLocaleString('en-US');
 function calc(){
   const v = +rng.value; $('rngVal').textContent = fmt(v);
   rng.style.setProperty('--f', ((v - rng.min) / (rng.max - rng.min) * 100) + '%');
-  const n = Math.ceil(CONFIG.programPrice / v);
+  const n = Math.ceil(CONFIG.precios.premium12 / v);
   $('calcRes').innerHTML = n <= 1
-    ? `Si una reunión bien dirigida vale ${fmt(v)} para ti, el programa equivale a <b>menos de una reunión</b>.`
-    : `Si una reunión bien dirigida vale ${fmt(v)} para ti, el programa equivale a <b>${n} reuniones</b>.`;
+    ? `Si una reunión bien dirigida vale ${fmt(v)} para ti, las 12 semanas de Autoridad Privada equivalen a <b>menos de una reunión</b>.`
+    : `Si una reunión bien dirigida vale ${fmt(v)} para ti, las 12 semanas de Autoridad Privada equivalen a <b>${n} reuniones</b>.`;
 }
 rng.addEventListener('input', calc); calc();
 
+/* ═══════════ Precios ═══════════ */
+const PR = CONFIG.precios, usd = n => '$' + n.toLocaleString('en-US');
+$$('.price[data-k]').forEach(el => el.textContent = usd(PR[el.dataset.k]));
+$('apTerms').textContent = `USD / mes · o ${usd(PR.premium12)} por 12 semanas en un solo pago`;
+$('apBadge').textContent = `Solo ${CONFIG.seatsTotal} cupos`;
+$('horaTxt').innerHTML = `<b style="color:var(--champagne);font-weight:500">${usd(PR.hora)} USD</b>`;
+$('sueltaTxt').textContent = `${usd(PR.suelta)} USD`;
+$('entryLink').textContent = `Sistema de entrada · ${usd(PR.entrada)} USD`;
+$('faqPago').textContent = `Como prefieras. Esencial (${usd(PR.esencial)}) e Intensivo (${usd(PR.intensivo)}) son mensuales. Autoridad Privada se paga mes a mes (${usd(PR.premium)}) o en un solo pago de ${usd(PR.premium12)} por las 12 semanas, con ${usd(PR.premium*3-PR.premium12)} de ahorro.`;
+$('f-inv').innerHTML = [`Hasta ${usd(PR.esencial)}`, `Hasta ${usd(PR.intensivo)}`, `${usd(PR.premium)} o más`, 'Aún no'].map(o => `<option>${o}</option>`).join('');
+$('f-inv').selectedIndex = 2;
+
 /* ═══════════ Precio fundador ═══════════ */
 const fo = CONFIG.founder;
-if (fo.activo) $('founder').innerHTML = `<b>Plazas de caso documentado 2027:</b> ${fo.cupos} lugares en Autoridad en Inglés a ${fo.precio}, a cambio de autorizar el uso de tu grabación antes/después.`;
+if (fo.activo) $('founder').innerHTML = `<b>Plazas de caso documentado 2027:</b> ${fo.cupos} lugares en Autoridad Privada a ${fo.precio}, a cambio de autorizar el uso de tu grabación antes/después.`;
 else $('founder').remove();
 
 /* ═══════════ Cupos ═══════════ */
 const seats = $('seats');
 $('entryLink').href = CONFIG.linkPago25;
-if (!CONFIG.mostrarContador || CONFIG.seatsTaken === 0) { seats.remove(); $('seatsNote').textContent = `Máximo ${CONFIG.seatsTotal} clientes activos a la vez. Cuando se llenen, abro lista de espera.`; }
+if (!CONFIG.mostrarContador || CONFIG.seatsTaken === 0) { seats.remove(); $('seatsNote').textContent = `Autoridad Privada tiene solo ${CONFIG.seatsTotal} cupos a la vez. Cuando se llenen, abro lista de espera.`; }
 else for (let i = 0; i < CONFIG.seatsTotal; i++) { const s = document.createElement('i'); if (i < CONFIG.seatsTaken) s.className = 'taken'; seats.appendChild(s); }
 const free = CONFIG.seatsTotal - CONFIG.seatsTaken;
 if (seats.isConnected) $('seatsNote').textContent = free > 0
-  ? `${free} de ${CONFIG.seatsTotal} cupos disponibles. Cuando se llenen, abro lista de espera.`
+  ? `${free} de ${CONFIG.seatsTotal} cupos de Autoridad Privada disponibles. Cuando se llenen, abro lista de espera.`
   : `Cupos completos. Tu aplicación entra a la lista de espera.`;
 
 /* ═══════════ Plan preseleccionado ═══════════ */

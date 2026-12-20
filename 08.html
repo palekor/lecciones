@@ -1,632 +1,112 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Shadowing Masterclass — Lección 08 · ProfGermandario</title>
-<meta name="theme-color" content="#0B0A16">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;900&family=Cormorant+Garamond:ital,wght@0,500;1,500;1,600&family=Figtree:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
-<style>
-  :root{
-    --bg:#0B0A16; --panel-solid:#15132a; --panel2:#1C1934;
-    --gold:#E8B84B; --gold-deep:#C99A32; --violet:#8B6CFF; --violet-deep:#6F4EEF;
-    --coral:#FF5A3C; --coral-deep:#E8482C; --mint:#15B79E; --mint-deep:#0E8C79;
-    --ink:#F6F2E9; --ink-soft:#C7C0DA; --bruma:#8B84A3;
-    --line:rgba(232,184,75,0.16); --line-soft:rgba(232,184,75,0.08);
-    --err:#FF6B6B;
-  }
-  *,*::before,*::after{ box-sizing:border-box; margin:0; padding:0; }
-  html{ scroll-behavior:smooth; }
-  body{
-    background:var(--bg); color:var(--ink); font-family:'Figtree',system-ui,sans-serif; min-height:100vh;
-    overflow-x:hidden; -webkit-font-smoothing:antialiased; -webkit-tap-highlight-color:transparent;
-    padding-bottom:calc(56px + env(safe-area-inset-bottom));
-  }
-  body::before{
-    content:''; position:fixed; inset:0; pointer-events:none; z-index:0;
-    background:
-      radial-gradient(55% 40% at 15% 0%, rgba(139,108,255,0.17), transparent 60%),
-      radial-gradient(50% 45% at 100% 8%, rgba(232,184,75,0.11), transparent 60%),
-      radial-gradient(60% 50% at 50% 100%, rgba(255,90,60,0.08), transparent 60%);
-  }
-  .shell{ width:100%; max-width:700px; margin:0 auto; padding:0 18px; position:relative; z-index:10; }
-
-  header{ text-align:center; padding:32px 0 6px; animation:fadeUp .6s ease both; }
-  @keyframes fadeUp{ from{ opacity:0; transform:translateY(10px);} to{ opacity:1; transform:translateY(0);} }
-  @media(prefers-reduced-motion:reduce){ header{ animation:none; } }
-  .eyebrow{ font-family:'DM Mono',monospace; font-size:0.66rem; letter-spacing:0.28em; text-transform:uppercase;
-    color:var(--gold); display:inline-flex; align-items:center; gap:10px; }
-  .eyebrow::before,.eyebrow::after{ content:''; width:20px; height:1px; background:var(--gold); opacity:.6; }
-  header h1{ font-family:'Cinzel',serif; font-weight:700; font-size:clamp(2rem,6.6vw,2.9rem); line-height:1.08;
-    letter-spacing:0.01em; margin:14px 0 6px; color:var(--ink); }
-  header h1 span{ background:linear-gradient(120deg,var(--gold) 20%, var(--coral) 55%, var(--violet) 90%);
-    -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; }
-  header .sub{ font-family:'Cormorant Garamond',serif; font-style:italic; font-weight:500; color:var(--ink-soft);
-    font-size:1.14rem; max-width:480px; margin:0 auto; line-height:1.5; }
-  .hairline{ height:1px; width:100%; margin:22px 0 0; background:linear-gradient(90deg,transparent,var(--line) 20%,var(--line) 80%,transparent); }
-
-  .panel{ background:var(--panel-solid); border:1px solid var(--line-soft); border-radius:20px; padding:22px;
-    box-shadow:0 16px 46px rgba(0,0,0,0.38); margin-top:16px; position:relative; }
-  .panel h2{ font-family:'Cinzel',serif; font-weight:600; font-size:1.02rem; color:var(--gold); letter-spacing:0.03em; margin-bottom:10px; }
-  .panel .desc{ color:var(--ink-soft); font-size:0.9rem; line-height:1.55; }
-  .steps{ display:grid; gap:11px; margin-top:14px; }
-  .step{ display:flex; gap:12px; align-items:flex-start; }
-  .step .num{ flex-shrink:0; width:26px; height:26px; border-radius:8px; background:rgba(232,184,75,0.12);
-    border:1px solid var(--line); color:var(--gold); font-family:'DM Mono',monospace; font-size:0.72rem;
-    display:flex; align-items:center; justify-content:center; font-weight:600; }
-  .step p{ color:var(--ink-soft); font-size:0.88rem; line-height:1.5; }
-  .step b{ color:var(--ink); font-weight:600; }
-
-  /* TOPIC PICKER */
-  .topic-grid{ display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin-top:6px; }
-  .topic-chip{ padding:14px 12px; border-radius:14px; border:1.5px solid var(--line); background:rgba(255,255,255,0.02);
-    color:var(--ink-soft); text-align:left; cursor:pointer; transition:all .2s; touch-action:manipulation; }
-  .topic-chip .t-icon{ font-size:1.3rem; display:block; margin-bottom:6px; }
-  .topic-chip .t-label{ font-family:'Figtree',sans-serif; font-weight:700; font-size:0.84rem; color:var(--ink); display:block; }
-  .topic-chip .t-title{ font-family:'Cormorant Garamond',serif; font-style:italic; font-size:0.8rem; color:var(--bruma); margin-top:2px; display:block; }
-  .topic-chip.active{ border-color:var(--gold); background:linear-gradient(155deg,rgba(232,184,75,0.14),rgba(139,108,255,0.08)); box-shadow:0 0 0 1px rgba(232,184,75,0.25) inset; }
-  .topic-chip.active .t-title{ color:var(--gold); }
-  .topic-chip:disabled{ opacity:.4; cursor:not-allowed; }
-  .topic-chip.custom-chip{ grid-column:1/-1; background:linear-gradient(155deg,rgba(139,108,255,0.1),rgba(232,184,75,0.05)); }
-
-  /* PASTE-YOUR-OWN-TEXT PANEL */
-  .custom-panel{ margin-top:14px; padding-top:14px; border-top:1px dashed var(--line); }
-  .custom-panel[hidden]{ display:none; }
-  .custom-label{ display:block; font-family:'DM Mono',monospace; font-size:0.68rem; letter-spacing:0.05em; color:var(--gold); margin-bottom:8px; text-transform:uppercase; }
-  .custom-textarea{ width:100%; min-height:120px; resize:vertical; padding:13px 14px; border-radius:12px;
-    border:1.5px solid rgba(255,255,255,0.14); background:rgba(255,255,255,0.05); color:var(--ink);
-    font-family:'Figtree',sans-serif; font-size:0.94rem; line-height:1.55; outline:none; transition:border-color .2s; }
-  .custom-textarea:focus{ border-color:var(--gold); }
-  .custom-meta{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:10px; flex-wrap:wrap; }
-  .custom-count{ font-family:'DM Mono',monospace; font-size:0.72rem; color:var(--bruma); letter-spacing:0.02em; }
-  .custom-count.over{ color:var(--err); font-weight:600; }
-  .custom-meta .btn{ padding:11px 18px; font-size:0.82rem; }
-  .custom-hint{ color:var(--ink-soft); font-size:0.8rem; line-height:1.5; margin-top:4px; }
-
-  /* LEVEL PICKER */
-  .level-row{ display:flex; gap:8px; flex-wrap:wrap; margin-top:6px; }
-  .level-chip{ flex:1; min-width:70px; padding:10px 8px; border-radius:12px; border:1.5px solid var(--line);
-    background:transparent; color:var(--ink-soft); font-family:'DM Mono',monospace; font-weight:600; font-size:0.82rem;
-    cursor:pointer; transition:all .2s; text-align:center; touch-action:manipulation; }
-  .level-chip .lvl-name{ display:block; font-family:'Figtree',sans-serif; font-weight:500; font-size:0.66rem;
-    color:var(--bruma); margin-top:2px; letter-spacing:0.02em; }
-  .level-chip.active{ background:linear-gradient(135deg,var(--violet-deep),var(--violet)); border-color:var(--violet); color:#fff; }
-  .level-chip.active .lvl-name{ color:rgba(255,255,255,0.75); }
-  .level-chip:disabled{ opacity:.4; cursor:not-allowed; }
-
-  /* SHADOW READER */
-  .reader-card{ border-radius:22px; padding:28px 24px; margin-top:18px; position:relative; overflow:hidden;
-    background:radial-gradient(130% 140% at 0% 0%, #241F44 0%, #100E20 65%); box-shadow:0 22px 58px rgba(0,0,0,0.48); }
-  .reader-card::after{ content:''; position:absolute; inset:0; pointer-events:none; border-radius:22px;
-    box-shadow:inset 0 0 0 1px rgba(232,184,75,0.16); }
-  .reader-topbar{ display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; position:relative; z-index:2; }
-  .reader-topic-badge{ font-family:'DM Mono',monospace; font-size:0.64rem; letter-spacing:0.06em; color:var(--gold);
-    background:rgba(232,184,75,0.1); border:1px solid var(--line); border-radius:999px; padding:5px 11px; text-transform:uppercase; }
-  .wave{ display:flex; align-items:flex-end; gap:3px; height:16px; opacity:0; transition:opacity .3s; }
-  .wave.on{ opacity:1; }
-  .wave i{ display:block; width:3px; border-radius:3px; background:linear-gradient(to top,var(--mint),var(--gold)); animation:vox 1s ease-in-out infinite; }
-  @keyframes vox{0%,100%{transform:scaleY(.3);}50%{transform:scaleY(1);}}
-
-  .reader-text{ font-family:'Cormorant Garamond',serif; font-weight:500; font-size:clamp(1.4rem,4.6vw,1.95rem);
-    line-height:1.9; color:var(--ink-soft); position:relative; z-index:2; cursor:pointer; user-select:none; }
-  .reader-text.custom-mode{ font-size:clamp(1.65rem,5.6vw,2.35rem); line-height:2.02; letter-spacing:0.005em; }
-  .reader-text .word{ transition:color .12s, background-color .12s, box-shadow .12s; border-radius:6px; padding:1px 3px; }
-  .reader-text .word.active{ color:#100E20; background-color:var(--gold);
-    box-shadow:0 2px 12px rgba(232,184,75,0.45); }
-  .reader-text .word.done{ color:var(--ink); }
-  .reader-text .term{ border-bottom:1.5px dotted var(--coral); cursor:pointer; }
-  .reader-text .term.active{ border-bottom-color:transparent; }
-  .reader-hint{ font-size:0.72rem; color:var(--bruma); text-align:center; margin-top:6px; position:relative; z-index:2;
-    font-family:'DM Mono',monospace; letter-spacing:0.03em; opacity:0; transition:opacity .3s; }
-  .reader-hint.show{ opacity:1; }
-
-  .progress-track{ height:5px; border-radius:100px; background:rgba(255,255,255,0.08); overflow:hidden; margin:18px 0 6px; position:relative; z-index:2; }
-  .progress-fill{ height:100%; width:0%; border-radius:100px; background:linear-gradient(90deg,var(--gold),var(--coral)); transition:width .15s linear; }
-  .reader-meta{ display:flex; justify-content:space-between; font-family:'DM Mono',monospace; font-size:0.68rem;
-    color:var(--bruma); letter-spacing:0.04em; position:relative; z-index:2; }
-
-  .reader-actions{ display:flex; gap:8px; margin-top:16px; position:relative; z-index:2; flex-wrap:wrap; }
-  .btn{ display:inline-flex; align-items:center; justify-content:center; gap:7px; padding:14px 20px; border-radius:13px;
-    font-family:'Figtree',sans-serif; font-weight:700; font-size:0.9rem; cursor:pointer; border:none;
-    transition:transform .15s, background .2s, border-color .2s, opacity .2s, box-shadow .2s; touch-action:manipulation; }
-  .btn:active{ transform:scale(.97); }
-  .btn-primary{ background:linear-gradient(120deg,var(--coral),var(--coral-deep)); color:#fff; box-shadow:0 8px 24px rgba(255,90,60,0.32); }
-  .btn-primary:hover{ box-shadow:0 10px 30px rgba(255,90,60,0.42); }
-  .btn-ghost{ background:rgba(255,255,255,0.06); color:var(--ink-soft); border:1.5px solid rgba(255,255,255,0.14); }
-  .btn-ghost:hover{ border-color:var(--gold); color:var(--gold); }
-  .btn[disabled]{ opacity:.4; pointer-events:none; }
-  .reader-actions .btn{ flex:1; min-width:130px; }
-
-  .voice-row{ display:flex; gap:8px; margin-top:12px; position:relative; z-index:2; flex-wrap:wrap; }
-  .field{ padding:10px 14px; border-radius:10px; border:1.5px solid rgba(255,255,255,0.14); background:rgba(255,255,255,0.05);
-    font-family:'Figtree',sans-serif; font-size:0.82rem; color:var(--ink); outline:none; }
-  select.field{ cursor:pointer; appearance:none; flex:1; min-width:160px;
-    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23C7C0DA' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
-    background-repeat:no-repeat; background-position:right 12px center; padding-right:34px; }
-  .no-support{ display:none; background:rgba(255,107,107,0.1); border:1px solid rgba(255,107,107,0.3); border-radius:12px;
-    padding:12px 14px; font-size:0.82rem; color:#FFB4B4; margin-top:14px; position:relative; z-index:2; }
-
-  .completion{ margin-top:16px; text-align:center; display:none; position:relative; z-index:2; }
-  .completion.show{ display:block; }
-  .completion h3{ font-family:'Cinzel',serif; font-size:1.1rem; color:var(--gold); margin-bottom:4px; }
-  .completion p{ color:var(--ink-soft); font-size:0.84rem; }
-
-  /* GLOSSARY */
-  .glossary-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(140px,1fr)); gap:8px; margin-top:12px; }
-  .gloss-item{ background:rgba(255,255,255,0.04); border:1px solid var(--line-soft); border-radius:10px; padding:9px 11px; }
-  .gloss-item .en{ font-weight:700; color:var(--ink); font-size:0.84rem; }
-  .gloss-item .es{ font-family:'Cormorant Garamond',serif; font-style:italic; color:var(--bruma); font-size:0.8rem; margin-top:1px; }
-
-  /* TIPS */
-  .tips-list{ display:grid; gap:10px; margin-top:14px; }
-  .tip{ display:flex; gap:12px; align-items:flex-start; background:rgba(255,255,255,0.03); border:1px solid var(--line-soft); border-radius:12px; padding:12px 14px; }
-  .tip .t-icon{ flex-shrink:0; font-size:1.05rem; }
-  .tip p{ color:var(--ink-soft); font-size:0.86rem; line-height:1.5; }
-  .tip b{ color:var(--gold); font-weight:600; }
-
-  /* STATS */
-  .stat-row{ display:flex; gap:8px; margin-top:12px; }
-  .stat-card{ flex:1; text-align:center; padding:14px 8px; background:rgba(255,255,255,0.04); border:1px solid var(--line-soft); border-radius:12px; }
-  .stat-num{ font-family:'DM Mono',monospace; font-size:1.4rem; font-weight:500; color:var(--gold); }
-  .stat-label{ font-size:0.62rem; color:var(--bruma); text-transform:uppercase; letter-spacing:0.06em; margin-top:3px; }
-
-  #toast{ position:fixed; bottom:24px; left:50%; transform:translateX(-50%) translateY(40px); background:var(--panel2);
-    color:var(--ink); border:1px solid var(--line); border-radius:999px; padding:9px 22px; font-weight:600; font-size:0.82rem;
-    max-width:88vw; text-align:center; transition:transform .25s, opacity .25s; opacity:0; z-index:80; pointer-events:none;
-    box-shadow:0 10px 30px rgba(0,0,0,.4); }
-  #toast.show{ transform:translateX(-50%) translateY(0); opacity:1; }
-  #toast.ok{ border-color:rgba(21,183,158,0.4); } #toast.bad{ border-color:rgba(255,107,107,0.4); }
-
-  .wa-fab{ position:fixed; z-index:70; display:flex; align-items:center; gap:8px; background:#25D366; color:#fff;
-    font-family:'Figtree',sans-serif; font-weight:600; text-decoration:none; border-radius:999px;
-    box-shadow:0 10px 30px rgba(37,211,102,.4); padding:13px 18px; transition:transform .2s; }
-  .wa-fab:active{ transform:scale(.95); }
-  @media(max-width:420px){ .wa-label{ display:none; } }
-  .foot{ text-align:center; margin-top:24px; font-family:'DM Mono',monospace; font-size:0.6rem; letter-spacing:0.1em;
-    text-transform:uppercase; color:var(--bruma); }
-  [hidden]{ display:none !important; }
-  :focus-visible{ outline:2px solid var(--gold); outline-offset:3px; border-radius:8px; }
-</style>
-</head>
-<body>
-<div class="shell">
-  <header>
-    <span class="eyebrow">Lección 08 · Shadowing Masterclass</span>
-    <h1>Domina el <span>Shadowing</span></h1>
-    <p class="sub">Escucha, lee y repite al mismo tiempo. Así se reprograma un comportamiento — un ritmo a la vez.</p>
-  </header>
-  <div class="hairline"></div>
-
-  <!-- QUÉ ES / CÓMO -->
-  <div class="panel">
-    <h2>¿Qué es el Shadowing?</h2>
-    <p class="desc">El shadowing es una técnica de PNL aplicada al idioma: escuchas una voz nativa y hablas <b style="color:var(--ink)">al mismo tiempo</b>, como una sombra. No traduces, no piensas — tu cerebro imita el ritmo, la entonación y la música del inglés directamente.</p>
-    <div class="steps">
-      <div class="step"><div class="num">1</div><p><b>Elige un tema y tu nivel</b> — el nivel ajusta la velocidad de la voz, no el texto.</p></div>
-      <div class="step"><div class="num">2</div><p><b>Presiona Reproducir</b> y habla en voz alta al mismo tiempo que la voz, palabra por palabra.</p></div>
-      <div class="step"><div class="num">3</div><p><b>Toca el texto</b> en cualquier momento para pausar y continuar cuando quieras.</p></div>
-      <div class="step"><div class="num">4</div><p><b>Repite la sesión</b> 3 veces seguidas. La repetición es lo que ancla el patrón.</p></div>
-    </div>
-  </div>
-
-  <!-- TEMA -->
-  <div class="panel">
-    <h2>Elige tu tema</h2>
-    <p class="desc">Cuatro textos, cuatro contextos reales de comunicación profesional — o pega el tuyo.</p>
-    <div class="topic-grid" id="topicGrid"></div>
-
-    <div class="custom-panel" id="customPanel" hidden>
-      <label class="custom-label" for="customTextInput">Pega tu propio texto (hasta 200 palabras)</label>
-      <p class="custom-hint">Un correo, una transcripción, un discurso que debas dar — lo convertimos en tu ejercicio de shadowing personalizado, con letra grande y voz en inglés de EE. UU.</p>
-      <textarea class="custom-textarea" id="customTextInput" placeholder="Pega aquí tu texto en inglés..." oninput="updateCustomWordCount()"></textarea>
-      <div class="custom-meta">
-        <span class="custom-count" id="customWordCount">0 / 200 palabras</span>
-        <button class="btn btn-primary" id="useCustomBtn" onclick="useCustomText()" disabled>🎙️ Usar este texto</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- NIVEL -->
-  <div class="panel">
-    <h2>Tu nivel de hoy</h2>
-    <p class="desc">El texto es el mismo para todos los niveles — lo que cambia es la velocidad de la voz.</p>
-    <div class="level-row" id="levelRow">
-      <button class="level-chip" data-level="A1" data-rate="0.62" onclick="setLevel('A1',this)">A1<span class="lvl-name">Muy lento</span></button>
-      <button class="level-chip" data-level="A2" data-rate="0.78" onclick="setLevel('A2',this)">A2<span class="lvl-name">Lento</span></button>
-      <button class="level-chip active" data-level="B1" data-rate="0.92" onclick="setLevel('B1',this)">B1<span class="lvl-name">Natural</span></button>
-      <button class="level-chip" data-level="B2" data-rate="1.08" onclick="setLevel('B2',this)">B2<span class="lvl-name">Fluido</span></button>
-    </div>
-  </div>
-
-  <!-- LECTOR / SHADOWING -->
-  <div class="reader-card">
-    <div class="reader-topbar">
-      <span class="reader-topic-badge" id="topicBadge">TEMA</span>
-      <div class="wave" id="wave"></div>
-    </div>
-    <div class="reader-text" id="readerText"></div>
-    <div class="reader-hint" id="readerHint">toca el texto para pausar / continuar</div>
-    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
-    <div class="reader-meta">
-      <span id="wordCounter">0 / 0 palabras</span>
-      <span id="levelBadge">NIVEL B1</span>
-    </div>
-    <div class="reader-actions">
-      <button class="btn btn-primary" id="playBtn" onclick="onPlayBtn()">🚀 Reproducir y repetir</button>
-      <button class="btn btn-ghost" onclick="restartReader()">🔄 Reiniciar</button>
-    </div>
-    <div class="voice-row">
-      <select class="field" id="voiceSelect"></select>
-    </div>
-    <p class="reader-hint" id="voiceHint" style="margin-top:6px;opacity:.75;">🇺🇸 usando una voz en inglés de EE. UU. cuando está disponible</p>
-    <div class="no-support" id="noSupport">Tu navegador no soporta síntesis de voz. Usa Chrome, Edge o Safari actualizado para esta lección.</div>
-    <div class="completion" id="completion">
-      <h3>🎉 ¡Sesión completada!</h3>
-      <p>Repite dos veces más para anclar el patrón en tu memoria muscular.</p>
-    </div>
-  </div>
-
-  <!-- GLOSARIO -->
-  <div class="panel">
-    <h2>Glosario rápido</h2>
-    <p class="desc">Toca las palabras subrayadas en el texto, o revisa esta lista.</p>
-    <div class="glossary-grid" id="glossaryGrid"></div>
-  </div>
-
-  <!-- TIPS -->
-  <div class="panel">
-    <h2>Tips para un mejor shadowing</h2>
-    <div class="tips-list">
-      <div class="tip"><span class="t-icon">🎭</span><p><b>Imita la entonación</b>, no solo las palabras. La música del idioma se aprende antes que la gramática.</p></div>
-      <div class="tip"><span class="t-icon">🙈</span><p><b>No mires la traducción</b> mientras hablas. Deja que tu cerebro conecte sonido con significado directamente.</p></div>
-      <div class="tip"><span class="t-icon">🎙️</span><p><b>Grábate</b> una vez por semana y compara tu ritmo con el original. El progreso se escucha, no se imagina.</p></div>
-      <div class="tip"><span class="t-icon">🎯</span><p><b>Exagera el acento</b> al principio — parece incómodo, pero así se rompe el acento materno más rápido.</p></div>
-      <div class="tip"><span class="t-icon">🔁</span><p><b>Repite el mismo texto 3 veces</b> antes de cambiar de tema. La repetición inmediata ancla el patrón.</p></div>
-    </div>
-  </div>
-
-  <!-- PROGRESO -->
-  <div class="panel">
-    <h2>Tu progreso</h2>
-    <div class="stat-row">
-      <div class="stat-card"><div class="stat-num" id="statSessions">0</div><div class="stat-label">Sesiones</div></div>
-      <div class="stat-card"><div class="stat-num" id="statStreak">0</div><div class="stat-label">Racha (días)</div></div>
-      <div class="stat-card"><div class="stat-num" id="statLevel">B1</div><div class="stat-label">Último nivel</div></div>
-    </div>
-  </div>
-
-  <p class="foot">ProfGermandario · Un momento a la vez</p>
-</div>
-
-<div id="toast" role="status"></div>
-
-<a class="wa-fab" href="https://wa.me/573197894038?text=%C2%A1Hola%20Prof.%20Germandario!%20Estoy%20usando%20el%20Shadowing%20Masterclass%20y%20quiero%20m%C3%A1s%20info%20%F0%9F%99%8C"
-   target="_blank" rel="noopener" aria-label="Escríbenos por WhatsApp"
-   style="bottom:calc(1.1rem + env(safe-area-inset-bottom)); right:1.1rem;">
-  <svg width="22" height="22" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M16.04 4C9.96 4 5 8.95 5 15.02c0 2.4.77 4.62 2.08 6.43L5 28l6.74-2.03a11 11 0 0 0 4.3.87h.01C22.12 26.84 27 21.9 27 15.83 27 9.76 22.04 4 16.04 4Zm0 20.4h-.01a9.1 9.1 0 0 1-4.64-1.27l-.33-.2-3.86 1.16 1.18-3.76-.22-.35a9.06 9.06 0 0 1-1.38-4.81c0-5.02 4.1-9.1 9.13-9.1 2.44 0 4.73.95 6.45 2.67a9.06 9.06 0 0 1 2.68 6.44c0 5.02-4.1 9.1-9.13 9.1Zm5.01-6.81c-.27-.14-1.62-.8-1.87-.89-.25-.09-.43-.14-.62.14-.18.27-.71.89-.87 1.07-.16.18-.32.2-.59.07-.27-.14-1.16-.43-2.2-1.36-.81-.72-1.36-1.62-1.52-1.89-.16-.27-.02-.42.12-.55.12-.12.27-.32.41-.48.14-.16.18-.27.27-.46.09-.18.05-.34-.02-.48-.07-.14-.62-1.49-.85-2.04-.22-.53-.45-.46-.62-.47l-.53-.01c-.18 0-.48.07-.73.34-.25.27-.96.94-.96 2.29s.98 2.66 1.12 2.84c.14.18 1.93 2.95 4.68 4.13.65.28 1.16.45 1.56.58.66.21 1.25.18 1.72.11.52-.08 1.62-.66 1.85-1.3.23-.64.23-1.18.16-1.3-.07-.12-.25-.18-.52-.32Z"/></svg>
-  <span class="wa-label">WhatsApp</span>
-</a>
-
-<script>
-const $ = (id)=>document.getElementById(id);
-
-/* ── BIBLIOTECA DE TEXTOS ── */
-const TEXTS = [
-  {
-    id:'behavior', icon:'🧠', label:'Comportamiento y PNL', title:'Persistencia sobre la meseta',
-    text:"Every behavior you repeat becomes a signal to your brain. In NLP, we call this pattern an anchor, a small action linked to a specific state of mind. When you practice English every day, even for three minutes, your brain builds a new pathway. At first, progress feels fast. You learn new words, new sounds, new rhythms. Then, one day, everything slows down. You practice, but nothing seems to change. This moment is called the plateau. A plateau is not a wall. It is a sign that your brain is organizing what it already knows. Elite athletes face this stage. Professional musicians face it too. The real difference between people who improve and people who quit is not talent. It is persistence. Instead of fighting the plateau, work with it. Change your input. Listen to new voices. Shadow new rhythms. Speak slower, then faster, with full intention. Your brain needs variety to break an old pattern and build a stronger one. Persistence through a plateau builds real, lasting fluency. It rewires behavior at a deeper level than motivation ever could. Trust the process, repeat with purpose, and your breakthrough will arrive, often exactly when you expect it least.",
-    glossary:{ "anchor":"ancla (técnica de PNL)","pathway":"camino neuronal","plateau":"meseta / estancamiento","persistence":"persistencia","input":"estímulo recibido","intention":"intención","rewires":"reconecta / reconfigura","breakthrough":"avance repentino" }
-  },
-  {
-    id:'speaking', icon:'🎤', label:'Oratoria', title:'La voz del liderazgo',
-    text:"Confidence is not the absence of fear. It is action taken in spite of it. Every powerful speaker once stood in silence, heart racing, before their very first audience. What changed was not the fear itself, it was their relationship with it. They learned to breathe through pressure instead of running from it. Your voice carries more than words. It carries posture, pace, and presence. A pause, used well, says more than a rushed sentence ever could. Silence is not empty, it is a tool. Leaders who pause command a room without raising their voice. Preparation builds the floor, but presence builds the connection. People remember how a speaker made them feel, not every word they used. Eye contact, open hands, a grounded stance, these signals tell the room, I belong here. Practice out loud, every single day, even for two minutes. Speak to a mirror, to your phone, to an empty room. Your nervous system learns through repetition, not theory. Executive presence is not a personality trait, it is a skill, built one spoken sentence at a time. This is the real work of leadership, showing up fully, again and again, until presence becomes your default state.",
-    glossary:{ "confidence":"confianza","presence":"presencia escénica","posture":"postura","pace":"ritmo / velocidad","stance":"postura corporal","grounded":"firme / con los pies en la tierra","repetition":"repetición" }
-  },
-  {
-    id:'money', icon:'💰', label:'Mentalidad de dinero', title:'La psicología del dinero',
-    text:"Money behaves the way you believe it behaves. If you were taught that money is scarce, your brain will search for scarcity everywhere, even when opportunity is right in front of you. Beliefs formed in childhood quietly run your financial decisions as an adult. Wealthy behavior is rarely about one big decision. It is built from small, repeated choices, tracking expenses, negotiating with confidence, saying no to bad debt, saying yes to calculated risk. Consistency compounds, in money and in skill. Track every dollar for thirty days, and patterns you never noticed will finally become visible. Fear makes people freeze or overspend. Clarity makes people plan. The difference between the two is usually information, not intelligence. When you understand how money moves, income, expenses, investment, time, anxiety turns into strategy. Negotiation is a language skill before it is a financial one. The words you choose in a meeting can be worth more than a full year of savings. Speak with precision. Ask direct questions. Silence, again, is powerful, the first person to speak after a number is often the one who loses leverage. Wealth is not an accident, it is a language, and fluent speakers make it look effortless.",
-    glossary:{ "scarcity":"escasez","wealthy":"adinerado / próspero","compounds":"se acumula (interés compuesto)","clarity":"claridad","negotiation":"negociación","leverage":"ventaja / influencia","vocabulary":"vocabulario" }
-  },
-  {
-    id:'focus', icon:'🎯', label:'Enfoque profundo', title:'Tu atención es tu moneda',
-    text:"Attention is the most valuable currency you own, and most of it leaks away without your permission. Every notification, every open tab, every half finished thought pulls a small piece of your focus somewhere else. Deep work is not about having more time. It is about protecting shorter blocks of time completely. Twenty five focused minutes can outperform three scattered hours. The brain does not multitask, it switches rapidly, and every switch has a hidden cost. Guard your calendar the same way you guard your bank account, because both measure what you truly value. Start with a single, clear objective before you sit down. A vague goal produces vague effort. Remove your phone from the room, not just from your sight. Environment shapes behavior more reliably than willpower ever will. Fatigue after deep focus is a good sign, it means real thinking happened, not just movement. Rest with intention, a short walk, silence, water, natural light. Recovery is part of the work, not a break from it. Depth compounds quietly, day after day, until the results become impossible to ignore. Small, focused hours build a career that scattered ones never could.",
-    glossary:{ "attention":"atención","currency":"moneda","multitask":"multitarea","willpower":"fuerza de voluntad","fatigue":"fatiga","recovery":"recuperación","deposits":"depósitos" }
-  }
-];
-
-/* ── ESTADO ── */
-let currentTopicIndex = 0;
-let customTopic = null;
-const CUSTOM_MAX_WORDS = 200;
-let currentLevel = 'B1', currentRate = 0.92;
-let words = [];
-let wordSpans = [];
-let playState = 'idle'; // idle | playing | paused
-let sessionLog = (function(){ try{ return JSON.parse(localStorage.getItem('shadow_sessions'))||[]; }catch(e){ return []; } })();
-
-function saveSessions(){ try{ localStorage.setItem('shadow_sessions', JSON.stringify(sessionLog)); }catch(e){} }
-
-/* ── HELPERS ── */
-function toast(msg,type){ const el=$("toast"); el.textContent=msg; el.className="show "+(type||""); clearTimeout(window._t); window._t=setTimeout(()=>el.classList.remove("show"),1900); }
-function esc(s){ return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
-function currentTopic(){ return currentTopicIndex === 'custom' ? customTopic : TEXTS[currentTopicIndex]; }
-
-/* ── TOPICS ── */
-function renderTopicGrid(){
-  const built = TEXTS.map((t,i)=>
-    `<button class="topic-chip${i===currentTopicIndex?' active':''}" data-i="${i}" onclick="setTopic(${i})">
-       <span class="t-icon">${t.icon}</span>
-       <span class="t-label">${esc(t.label)}</span>
-       <span class="t-title">${esc(t.title)}</span>
-     </button>`
-  ).join('');
-  const customLabel = customTopic ? 'Tu texto (editar)' : 'Pega tu propio texto';
-  const customChip = `<button class="topic-chip custom-chip${currentTopicIndex==='custom'?' active':''}" data-i="custom" onclick="toggleCustomPanel()">
-       <span class="t-icon">✍️</span>
-       <span class="t-label">${esc(customLabel)}</span>
-       <span class="t-title">Hasta 200 palabras · letra grande · voz de EE. UU.</span>
-     </button>`;
-  $("topicGrid").innerHTML = built + customChip;
+ }
+ duration=times.at(-1);$('#seek').max=duration;$('#end').textContent=(sc?'':'≈')+clock(duration)
+ $('#bars').innerHTML=wave.map(n=>'<i style="height:'+Math.max(n,4)+'px"></i>').join('')
+ $('#kicker').textContent=sc?t('SCENE ','ESCENA ')+'0'+(id+1):t('DEVICE VOICES','VOCES DEL DISPOSITIVO')
+ $('h1').textContent=sc?sc.title[lang]:t('My script','Mi guion')
+ $('#meta').innerHTML=(sc?'<b>'+sc.level+'</b>':'')+'<span>'+icon('clock')+(sc?'':'≈')+clock(duration)+' min</span><span>'+icon('book')+words(lines.join(' '))+t(' words',' palabras')+'</span>'
+ $('h2').textContent=t('Scene script','Guion');$('#lines').replaceChildren()
+ lines.forEach((s,i)=>{
+ let row=document.createElement('button');row.className='row'+(parts[i]%2?' other':'')
+ row.innerHTML='<span class="avatar"></span><span><span class="name"><strong></strong><em></em></span><span class="text"></span><small></small></span>'+icon('sound')
+ row.querySelector('.avatar').textContent=cast[parts[i]][0].toUpperCase();row.querySelector('strong').textContent=cast[parts[i]];row.querySelector('.text').textContent=s
+ if(sc){let tr=row.querySelector('small');tr.textContent=sc[t('es','en')].split('\n')[i];tr.lang=t('es','en')}
+ row.onclick=()=>jump(i,true);$('#lines').append(row)
+ })
+ $('#tabs').innerHTML='';[t('Listen','Escuchar'),t('Shadow','Repetir'),t('Act it out','Actuar')].forEach((v,i)=>{
+ let el=document.createElement('button');el.innerHTML=icon(['listen','shadow','act'][i])+v;el.onclick=()=>{mode=i;changeMode()};$('#tabs').append(el)})
+ $('#role').replaceChildren();cast.forEach((v,i)=>$('#role').add(new Option(t('I’m ','Soy ')+v,i)));$('#role').value=role
+ idx=line;pos=times[line];finished=false;translation();showMode();paint()
 }
-function setTopic(i){
-  if(playState !== 'idle') return;
-  currentTopicIndex = i;
-  $("customPanel").hidden = true;
-  $("readerText").classList.remove('custom-mode');
-  renderTopicGrid();
-  $("topicBadge").textContent = currentTopic().label.toUpperCase();
-  buildWords(); renderReader(); renderGlossary();
+function translation(){$('#translate').classList.toggle('on',translated);$('#translate').ariaPressed=translated;document.querySelectorAll('small').forEach(x=>x.hidden=!translated||!scenes[id])}
+function showMode(){
+ $('#tabs').lastChild.disabled=cast.length<2;
+ Array.from($('#tabs').children).forEach((el,i)=>{el.classList.toggle('on',i===mode);el.ariaPressed=i===mode})
+ $('#role').hidden=mode!==2;$('#lines').classList.toggle('listening',mode===0)
+ document.querySelectorAll('.row').forEach((el,i)=>{el.classList.toggle('current',i===idx);el.querySelector('em').textContent=mode===2&&parts[i]===role?t('Your turn','Tu turno'):''})
+ $('#tip').textContent=finished?t('Scene complete. Press play to try again.','Escena completa. Pulsa reproducir para repetir.'):[t('Listen to the conversation and follow the script.','Escucha la conversación y sigue el guion.'),t('Speak along, just behind the voices.','Habla al mismo tiempo, con un pequeño retraso.'),mine()?t('Your turn. Read the highlighted line aloud.','Tu turno. Lee en voz alta la línea marcada.'):t('Listen for your cue. Your lines are muted.','Escucha a tu compañero. Tu personaje está en silencio.')][mode]
+ $('#count').textContent=t('Line ','Línea ')+(idx+1)+t(' of ',' de ')+lines.length;$('#next').disabled=idx===lines.length-1;$('#back').disabled=!idx
+ control('play',playing?'pause':'play',playing?t('Pause','Pausa'):t('Play','Reproducir'))
 }
-
-/* ── TEXTO PERSONALIZADO ── */
-function toggleCustomPanel(){
-  if(playState !== 'idle') return;
-  const panel = $("customPanel");
-  panel.hidden = !panel.hidden;
-  if(!panel.hidden){
-    if(customTopic) $("customTextInput").value = customTopic.text;
-    updateCustomWordCount();
-    $("customTextInput").focus();
-  }
+function paint(){
+ $('#now').textContent=clock(pos);$('#seek').value=pos
+ let active=Math.floor(pos/duration*178);Array.from($('#bars').children).forEach((b,i)=>b.classList.toggle('past',i<=active))
 }
-function countWords(text){
-  const t = text.trim();
-  return t ? t.split(/\s+/).length : 0;
+function follow(){let r=$('.current').getBoundingClientRect(),top=$('#deck').getBoundingClientRect().bottom
+ if(r.top<top||r.bottom>innerHeight-15)scrollBy({top:r.top-top-15,behavior:'smooth'})}
+function stop(){token++;playing=false;audio.pause();if(id===2)synth?.cancel()}
+function jump(i,start,at=times[i],scroll=true){
+ stop();idx=i;pos=at;finished=false;paint();if(start)run();else {showMode();if(scroll)follow()}
 }
-function updateCustomWordCount(){
-  const text = $("customTextInput").value;
-  const n = countWords(text);
-  const el = $("customWordCount");
-  el.textContent = n+' / '+CUSTOM_MAX_WORDS+' palabras';
-  el.classList.toggle('over', n > CUSTOM_MAX_WORDS);
-  $("useCustomBtn").disabled = (n === 0 || n > CUSTOM_MAX_WORDS);
+function changeMode(){jump(idx,playing,times[idx],false)}
+function fail(){stop();showMode();$('#tip').textContent=t('Audio unavailable. Check your connection or device voices.','Audio no disponible. Revisa la conexión o las voces del dispositivo.')}
+function advance(){
+ if(loop)return jump(idx,true)
+ if(idx+1===lines.length){stop();finished=true;pos=duration;paint();showMode();return}
+ jump(idx+1,true)
 }
-function useCustomText(){
-  const raw = $("customTextInput").value.trim();
-  const n = countWords(raw);
-  if(!raw || n > CUSTOM_MAX_WORDS) return;
-  customTopic = { id:'custom', icon:'✍️', label:'Tu texto', title:'Texto personalizado', text: raw, glossary:{} };
-  currentTopicIndex = 'custom';
-  $("customPanel").hidden = true;
-  renderTopicGrid();
-  $("topicBadge").textContent = 'TU TEXTO';
-  $("readerText").classList.add('custom-mode');
-  buildWords(); renderReader(); renderGlossary();
-  toast('Texto personalizado listo — ¡a hacer shadowing!','ok');
-  document.querySelector('.reader-card').scrollIntoView({ behavior:'smooth', block:'start' });
+function run(){
+ if(finished)return jump(0,true)
+ let n=++token;playing=true;showMode();follow();stamp=performance.now()-1000*(pos-times[idx])/rate
+ if(!mine()){
+ if(id===2){
+ if(!synth)return fail()
+ let u=new SpeechSynthesisUtterance(lines[idx]);u.lang=t('en-US','es-CO');u.rate=rate
+ let voices=synth.getVoices().filter(v=>v.lang.startsWith(u.lang.slice(0,2))).sort((a,b)=>Number(/Natural|Neural|Premium|Google/i.test(b.name))-Number(/Natural|Neural|Premium|Google/i.test(a.name)))
+ if(voices.length)u.voice=voices[parts[idx]%voices.length];u.onend=()=>{if(n===token)advance()};u.onerror=()=>{if(n===token)fail()};synth.speak(u)
+ }else{
+ audio.currentTime=pos;audio.playbackRate=rate;audio.play().catch(()=>{if(n===token)fail()})
+ }}
+ let last=0
+ function tick(ms){
+ if(n!==token)return
+ if(ms-last>28){
+ last=ms;pos=mine()||id===2?times[idx]+(ms-stamp)*rate/1000:audio.currentTime
+ if(pos>=times[idx+1]||(!mine()&&id!==2&&audio.ended)){
+ if(id!==2&&!mine()&&!loop&&mode!==2&&idx+1<lines.length&&!audio.ended){
+ idx++;showMode();follow()
+ }else if(mine()||id!==2)return advance()
+ if(id===2)pos=times[idx+1]-.01
+ }
+ paint()
+ }
+ requestAnimationFrame(tick)}
+ requestAnimationFrame(tick)
 }
-
-/* ── CONSTRUIR PALABRAS Y RENDER ── */
-function buildWords(){
-  const text = currentTopic().text;
-  const glossary = currentTopic().glossary;
-  words = [];
-  const re = /\S+/g; let m;
-  while((m = re.exec(text)) !== null){
-    const raw = m[0];
-    const clean = raw.replace(/[^a-zA-Z']/g,'').toLowerCase();
-    words.push({ text: raw, start: m.index, end: m.index + raw.length, isTerm: !!glossary[clean], key: clean });
-  }
+$('#play').onclick=()=>{if(playing){stop();if(id===2)pos=times[idx];showMode();paint()}else run()}
+$('#next').onclick=()=>jump(idx+1,playing);$('#back').onclick=()=>jump(idx-1,playing);$('#reset').onclick=()=>jump(0,false)
+$('#loop').onclick=()=>{loop=!loop;$('#loop').classList.toggle('on',loop);$('#loop').ariaPressed=loop}
+$('#seek').oninput=e=>{let x=Math.min(+e.target.value,duration-.05),i=times.findLastIndex(y=>y<=x);jump(i,playing,id===2?times[i]:x)}
+$('#speed').onchange=e=>{rate=parseFloat(e.target.value);if(playing)jump(idx,true,id===2?times[idx]:pos)}
+$('#role').onchange=e=>{role=+e.target.value;changeMode()}
+$('#translate').onclick=()=>{translated=!translated;translation()}
+function select(i){stop();dlg.close();id=i;role=0;if(id===2&&custom.cast.length===1)mode=1;init();scrollTo(0,0)}
+function modal(title){stop();showMode();$('#modal').innerHTML='<h2>'+title+'</h2>';$('#close').ariaLabel=t('Close','Cerrar');if(!dlg.open)dlg.showModal();return $('#modal')}
+$('#help').onclick=()=>{
+ let m=modal(t('How to practice','Cómo practicar'))
+ m.innerHTML+=t('<p><b>Listen.</b> Play the scene once. Notice which words the actors stress.</p><p><b>Shadow.</b> Start half a beat behind the voice. Copy the pauses and melody. Try 0.75× first.</p><p><b>Act it out.</b> Choose a character. Their lines go silent while the timing continues. Speak when you see “Your turn”.</p><p>Tap a line to start there. Use the repeat icon to loop it. Switch EN / ES to hear the other version.</p>','<p><b>Escuchar.</b> Escucha la escena. Fíjate en las palabras que destacan los personajes.</p><p><b>Repetir.</b> Empieza justo después de la voz e imita las pausas y la entonación. Prueba con 0.75×.</p><p><b>Actuar.</b> Elige un personaje. Sus líneas quedan en silencio mientras avanza el audio. Habla cuando veas “Tu turno”.</p><p>Toca una línea para empezar ahí. Usa el icono de repetición para practicarla en bucle. Cambia EN / ES para escuchar la otra versión.</p>')
 }
-function renderReader(){
-  const text = currentTopic().text;
-  const el = $("readerText");
-  el.innerHTML = '';
-  wordSpans = [];
-  let cursor = 0;
-  words.forEach((w,i)=>{
-    if(w.start > cursor) el.appendChild(document.createTextNode(text.slice(cursor, w.start)));
-    const span = document.createElement('span');
-    span.className = 'word' + (w.isTerm ? ' term' : '');
-    span.textContent = w.text;
-    span.dataset.index = i;
-    if(w.isTerm){
-      span.addEventListener('click',(e)=>{ e.stopPropagation(); toast(w.key.toUpperCase()+' → '+currentTopic().glossary[w.key], 'ok'); });
-    }
-    el.appendChild(span);
-    wordSpans.push(span);
-    cursor = w.end;
-  });
-  if(cursor < text.length) el.appendChild(document.createTextNode(text.slice(cursor)));
-  $("wordCounter").textContent = '0 / '+words.length+' palabras';
-  $("progressFill").style.width = '0%';
+$('#library').onclick=()=>{
+ let m=modal(t('Choose a scene','Elige una escena'))
+ scenes.forEach((s,i)=>{let el=document.createElement('button');el.className='choice'+(id===i?' on':'');el.innerHTML=s.title[lang]+'<span>'+s.level+' · '+clock(clips[2*i+lang][0].at(-1))+'</span>';el.onclick=()=>select(i);m.append(el)})
+ let b=document.createElement('button');b.className='choice';b.innerHTML=t('Use my own script','Usar mi propio guion')+icon('plus');b.onclick=editor;m.append(b)
 }
-function renderGlossary(){
-  const glossary = currentTopic().glossary || {};
-  const entries = Object.entries(glossary);
-  if(!entries.length){
-    $("glossaryGrid").innerHTML = '<p class="desc" style="grid-column:1/-1">Tu texto personalizado no tiene glosario — concéntrate en el ritmo y la pronunciación.</p>';
-    return;
-  }
-  $("glossaryGrid").innerHTML = entries.map(([en,es])=>
-    `<div class="gloss-item"><div class="en">${esc(en)}</div><div class="es">${esc(es)}</div></div>`
-  ).join('');
+function editor(){
+ let m=modal(t('My script','Mi guion'))
+ m.innerHTML+='<p>'+t('Paste up to 1,000 words. Use one turn per line, with names like “Ana: Hello!” or “Leo: Hi!”. Device voices vary.','Pega hasta 1.000 palabras. Usa una línea por turno, por ejemplo “Ana: ¡Hola!” o “Leo: ¿Cómo estás?”. Las voces dependen del dispositivo.')+'</p><select id="language" aria-label="Language"><option>English</option><option>Español</option></select><p><textarea></textarea></p><div id="total"></div><button class="primary">'+t('Practice','Practicar')+'</button>'
+ let area=$('textarea'),btn=$('.primary');area.ariaLabel=t('Script','Guion');area.value=custom?.text||'';$('#language').selectedIndex=lang
+ area.oninput=()=>{let n=words(area.value);$('#total').textContent=n+' / 1000';btn.disabled=!n||n>1000};area.oninput()
+ btn.onclick=()=>{
+ let names=[],ls=[],ps=[],l=$('#language').selectedIndex
+ area.value.trim().split(/\n+/).forEach((s,i)=>{
+ let a=s.trim().match(/^([^:]{1,32}):\s*(.+)$/),name=a?a[1].trim():(l?'Voz ':'Voice ')+(i%2+1)
+ if(!names.includes(name))names.push(name)
+ let chunks=(a?a[2]:s).trim().split(/(?<=[.!?])\s+/)
+ chunks.forEach(c=>{let w=c.split(/\s+/);while(w.length){let v=w.splice(0,30).join(' ');if(v){ls.push(v);ps.push(names.indexOf(name))}}})
+ })
+ if(!ls.length)return;custom={lines:ls,parts:ps,cast:names,text:area.value};lang=l;select(2)
+ }
 }
-
-/* ── NIVEL ── */
-function setLevel(level, btn){
-  if(playState !== 'idle') return;
-  currentLevel = level;
-  currentRate = parseFloat(btn.dataset.rate);
-  document.querySelectorAll('.level-chip').forEach(c=>c.classList.remove('active'));
-  btn.classList.add('active');
-  $("levelBadge").textContent = 'NIVEL '+level;
-  $("statLevel").textContent = level;
-}
-
-/* ── VOCES ── */
-function populateVoices(){
-  if(!('speechSynthesis' in window)) return;
-  const all = speechSynthesis.getVoices().filter(v=>v.lang.toLowerCase().startsWith('en'));
-  // Voces de EE. UU. primero, para un shadowing con acento americano por defecto
-  const isUS = v => v.lang.toLowerCase() === 'en-us';
-  const voices = [...all.filter(isUS), ...all.filter(v=>!isUS(v))];
-  const sel = $("voiceSelect");
-  const prevName = window._enVoices && sel.value !== '' && window._enVoices[sel.value] ? window._enVoices[sel.value].name : null;
-  sel.innerHTML = '';
-  if(!voices.length){ sel.innerHTML = '<option value="">Voz predeterminada del sistema</option>'; return; }
-  voices.forEach((v,i)=>{
-    const o = document.createElement('option');
-    o.value = i; o.textContent = (isUS(v)?'🇺🇸 ':'') + v.name + ' ('+v.lang+')';
-    sel.appendChild(o);
-  });
-  window._enVoices = voices;
-  if(prevName){
-    const keep = voices.findIndex(v=>v.name === prevName);
-    if(keep !== -1) sel.value = keep;
-  }
-}
-
-/* ── SHADOWING ENGINE ── */
-function findWordIndex(charIndex){
-  for(let i=0;i<words.length;i++){
-    if(charIndex >= words[i].start && charIndex < words[i].end) return i;
-  }
-  let best = 0;
-  for(let i=0;i<words.length;i++){ if(words[i].start <= charIndex) best = i; else break; }
-  return best;
-}
-function highlightWord(i){
-  wordSpans.forEach((s,idx)=>{
-    s.classList.toggle('active', idx===i);
-    if(idx < i) s.classList.add('done');
-  });
-  $("wordCounter").textContent = (i+1)+' / '+words.length+' palabras';
-  $("progressFill").style.width = (((i+1)/words.length)*100)+'%';
-}
-function updateUI(){
-  const btn = $("playBtn");
-  const locked = playState !== 'idle';
-  document.querySelectorAll('.level-chip, .topic-chip').forEach(c=>c.disabled = locked);
-  $("voiceSelect").disabled = locked;
-  $("customTextInput").disabled = locked;
-  if(locked) $("useCustomBtn").disabled = true; else updateCustomWordCount();
-  $("wave").classList.toggle('on', playState==='playing');
-  $("readerHint").classList.toggle('show', locked);
-  if(playState==='idle') btn.textContent = '🚀 Reproducir y repetir';
-  else if(playState==='playing') btn.textContent = '⏸️ Pausar';
-  else if(playState==='paused') btn.textContent = '▶️ Continuar';
-}
-function onPlayBtn(){
-  if(!('speechSynthesis' in window)){ $("noSupport").style.display='block'; return; }
-  if(playState === 'idle'){ startShadowing(); }
-  else{ togglePauseResume(); }
-}
-function onReaderTextClick(){
-  if(playState === 'idle') return;
-  togglePauseResume();
-}
-function togglePauseResume(){
-  if(playState === 'playing'){
-    speechSynthesis.pause();
-    playState = 'paused';
-  } else if(playState === 'paused'){
-    speechSynthesis.resume();
-    playState = 'playing';
-  }
-  updateUI();
-}
-function startShadowing(){
-  speechSynthesis.cancel();
-  $("completion").classList.remove('show');
-  wordSpans.forEach(s=>{ s.classList.remove('active'); s.classList.remove('done'); });
-  $("progressFill").style.width = '0%';
-
-  const text = currentTopic().text;
-  const utter = new SpeechSynthesisUtterance(text);
-  utter.rate = currentRate;
-  utter.pitch = 1;
-  utter.lang = 'en-US';
-  const sel = $("voiceSelect");
-  if(window._enVoices && window._enVoices[sel.value]) utter.voice = window._enVoices[sel.value];
-
-  utter.onboundary = (e)=>{
-    if(e.name && e.name !== 'word') return;
-    const idx = findWordIndex(e.charIndex);
-    highlightWord(idx);
-  };
-  utter.onend = ()=>{
-    highlightWord(words.length-1);
-    playState = 'idle';
-    updateUI();
-    $("completion").classList.add('show');
-    logSession();
-  };
-  utter.onerror = ()=>{ playState = 'idle'; updateUI(); toast('La voz se interrumpió. Intenta de nuevo.','bad'); };
-
-  playState = 'playing';
-  updateUI();
-  speechSynthesis.speak(utter);
-}
-function restartReader(){
-  speechSynthesis.cancel();
-  playState = 'idle';
-  updateUI();
-  wordSpans.forEach(s=>{ s.classList.remove('active'); s.classList.remove('done'); });
-  $("wordCounter").textContent = '0 / '+words.length+' palabras';
-  $("progressFill").style.width = '0%';
-  $("completion").classList.remove('show');
-}
-
-/* ── SESIONES / RACHA (automático, sin escritura manual) ── */
-function todayStr(){ return new Date().toISOString().split('T')[0]; }
-function logSession(){
-  sessionLog.push({date:todayStr(), level:currentLevel, topic:currentTopic().id});
-  saveSessions();
-  renderStats();
-}
-function renderStats(){
-  $("statSessions").textContent = sessionLog.length;
-  const days = [...new Set(sessionLog.map(s=>s.date))].sort();
-  let streak = 0;
-  if(days.length){
-    let cursor = new Date();
-    for(let i=0;i<days.length+1;i++){
-      const ds = cursor.toISOString().split('T')[0];
-      if(days.includes(ds)){ streak++; cursor.setDate(cursor.getDate()-1); }
-      else break;
-    }
-  }
-  $("statStreak").textContent = streak;
-}
-
-/* ── INIT ── */
-function init(){
-  renderTopicGrid();
-  $("topicBadge").textContent = currentTopic().label.toUpperCase();
-  buildWords(); renderReader(); renderGlossary(); renderStats();
-  $("readerText").addEventListener('click', onReaderTextClick);
-  if('speechSynthesis' in window){
-    populateVoices();
-    speechSynthesis.onvoiceschanged = populateVoices;
-  } else {
-    $("noSupport").style.display = 'block';
-    $("playBtn").disabled = true;
-  }
-}
-init();
-</script>
-</body>
-</html>
+;['en','es'].forEach((v,i)=>$('#'+v).onclick=()=>{if(lang===i)return;if(id===2){editor();$('#language').selectedIndex=i;return}lang=i;init(idx)})
+document.onkeydown=e=>{if(e.code==='Space'&&!dlg.open&&!e.target.closest('button,select,input,textarea')){e.preventDefault();$('#play').click()}}
+init()
+</script></body></html>

@@ -1,112 +1,96 @@
- }
- duration=times.at(-1);$('#seek').max=duration;$('#end').textContent=(sc?'':'≈')+clock(duration)
- $('#bars').innerHTML=wave.map(n=>'<i style="height:'+Math.max(n,4)+'px"></i>').join('')
- $('#kicker').textContent=sc?t('SCENE ','ESCENA ')+'0'+(id+1):t('DEVICE VOICES','VOCES DEL DISPOSITIVO')
- $('h1').textContent=sc?sc.title[lang]:t('My script','Mi guion')
- $('#meta').innerHTML=(sc?'<b>'+sc.level+'</b>':'')+'<span>'+icon('clock')+(sc?'':'≈')+clock(duration)+' min</span><span>'+icon('book')+words(lines.join(' '))+t(' words',' palabras')+'</span>'
- $('h2').textContent=t('Scene script','Guion');$('#lines').replaceChildren()
- lines.forEach((s,i)=>{
- let row=document.createElement('button');row.className='row'+(parts[i]%2?' other':'')
- row.innerHTML='<span class="avatar"></span><span><span class="name"><strong></strong><em></em></span><span class="text"></span><small></small></span>'+icon('sound')
- row.querySelector('.avatar').textContent=cast[parts[i]][0].toUpperCase();row.querySelector('strong').textContent=cast[parts[i]];row.querySelector('.text').textContent=s
- if(sc){let tr=row.querySelector('small');tr.textContent=sc[t('es','en')].split('\n')[i];tr.lang=t('es','en')}
- row.onclick=()=>jump(i,true);$('#lines').append(row)
- })
- $('#tabs').innerHTML='';[t('Listen','Escuchar'),t('Shadow','Repetir'),t('Act it out','Actuar')].forEach((v,i)=>{
- let el=document.createElement('button');el.innerHTML=icon(['listen','shadow','act'][i])+v;el.onclick=()=>{mode=i;changeMode()};$('#tabs').append(el)})
- $('#role').replaceChildren();cast.forEach((v,i)=>$('#role').add(new Option(t('I’m ','Soy ')+v,i)));$('#role').value=role
- idx=line;pos=times[line];finished=false;translation();showMode();paint()
-}
-function translation(){$('#translate').classList.toggle('on',translated);$('#translate').ariaPressed=translated;document.querySelectorAll('small').forEach(x=>x.hidden=!translated||!scenes[id])}
-function showMode(){
- $('#tabs').lastChild.disabled=cast.length<2;
- Array.from($('#tabs').children).forEach((el,i)=>{el.classList.toggle('on',i===mode);el.ariaPressed=i===mode})
- $('#role').hidden=mode!==2;$('#lines').classList.toggle('listening',mode===0)
- document.querySelectorAll('.row').forEach((el,i)=>{el.classList.toggle('current',i===idx);el.querySelector('em').textContent=mode===2&&parts[i]===role?t('Your turn','Tu turno'):''})
- $('#tip').textContent=finished?t('Scene complete. Press play to try again.','Escena completa. Pulsa reproducir para repetir.'):[t('Listen to the conversation and follow the script.','Escucha la conversación y sigue el guion.'),t('Speak along, just behind the voices.','Habla al mismo tiempo, con un pequeño retraso.'),mine()?t('Your turn. Read the highlighted line aloud.','Tu turno. Lee en voz alta la línea marcada.'):t('Listen for your cue. Your lines are muted.','Escucha a tu compañero. Tu personaje está en silencio.')][mode]
- $('#count').textContent=t('Line ','Línea ')+(idx+1)+t(' of ',' de ')+lines.length;$('#next').disabled=idx===lines.length-1;$('#back').disabled=!idx
- control('play',playing?'pause':'play',playing?t('Pause','Pausa'):t('Play','Reproducir'))
-}
-function paint(){
- $('#now').textContent=clock(pos);$('#seek').value=pos
- let active=Math.floor(pos/duration*178);Array.from($('#bars').children).forEach((b,i)=>b.classList.toggle('past',i<=active))
-}
-function follow(){let r=$('.current').getBoundingClientRect(),top=$('#deck').getBoundingClientRect().bottom
- if(r.top<top||r.bottom>innerHeight-15)scrollBy({top:r.top-top-15,behavior:'smooth'})}
-function stop(){token++;playing=false;audio.pause();if(id===2)synth?.cancel()}
-function jump(i,start,at=times[i],scroll=true){
- stop();idx=i;pos=at;finished=false;paint();if(start)run();else {showMode();if(scroll)follow()}
-}
-function changeMode(){jump(idx,playing,times[idx],false)}
-function fail(){stop();showMode();$('#tip').textContent=t('Audio unavailable. Check your connection or device voices.','Audio no disponible. Revisa la conexión o las voces del dispositivo.')}
-function advance(){
- if(loop)return jump(idx,true)
- if(idx+1===lines.length){stop();finished=true;pos=duration;paint();showMode();return}
- jump(idx+1,true)
-}
-function run(){
- if(finished)return jump(0,true)
- let n=++token;playing=true;showMode();follow();stamp=performance.now()-1000*(pos-times[idx])/rate
- if(!mine()){
- if(id===2){
- if(!synth)return fail()
- let u=new SpeechSynthesisUtterance(lines[idx]);u.lang=t('en-US','es-CO');u.rate=rate
- let voices=synth.getVoices().filter(v=>v.lang.startsWith(u.lang.slice(0,2))).sort((a,b)=>Number(/Natural|Neural|Premium|Google/i.test(b.name))-Number(/Natural|Neural|Premium|Google/i.test(a.name)))
- if(voices.length)u.voice=voices[parts[idx]%voices.length];u.onend=()=>{if(n===token)advance()};u.onerror=()=>{if(n===token)fail()};synth.speak(u)
- }else{
- audio.currentTime=pos;audio.playbackRate=rate;audio.play().catch(()=>{if(n===token)fail()})
- }}
- let last=0
- function tick(ms){
- if(n!==token)return
- if(ms-last>28){
- last=ms;pos=mine()||id===2?times[idx]+(ms-stamp)*rate/1000:audio.currentTime
- if(pos>=times[idx+1]||(!mine()&&id!==2&&audio.ended)){
- if(id!==2&&!mine()&&!loop&&mode!==2&&idx+1<lines.length&&!audio.ended){
- idx++;showMode();follow()
- }else if(mine()||id!==2)return advance()
- if(id===2)pos=times[idx+1]-.01
- }
- paint()
- }
- requestAnimationFrame(tick)}
- requestAnimationFrame(tick)
-}
-$('#play').onclick=()=>{if(playing){stop();if(id===2)pos=times[idx];showMode();paint()}else run()}
-$('#next').onclick=()=>jump(idx+1,playing);$('#back').onclick=()=>jump(idx-1,playing);$('#reset').onclick=()=>jump(0,false)
-$('#loop').onclick=()=>{loop=!loop;$('#loop').classList.toggle('on',loop);$('#loop').ariaPressed=loop}
-$('#seek').oninput=e=>{let x=Math.min(+e.target.value,duration-.05),i=times.findLastIndex(y=>y<=x);jump(i,playing,id===2?times[i]:x)}
-$('#speed').onchange=e=>{rate=parseFloat(e.target.value);if(playing)jump(idx,true,id===2?times[idx]:pos)}
-$('#role').onchange=e=>{role=+e.target.value;changeMode()}
-$('#translate').onclick=()=>{translated=!translated;translation()}
-function select(i){stop();dlg.close();id=i;role=0;if(id===2&&custom.cast.length===1)mode=1;init();scrollTo(0,0)}
-function modal(title){stop();showMode();$('#modal').innerHTML='<h2>'+title+'</h2>';$('#close').ariaLabel=t('Close','Cerrar');if(!dlg.open)dlg.showModal();return $('#modal')}
-$('#help').onclick=()=>{
- let m=modal(t('How to practice','Cómo practicar'))
- m.innerHTML+=t('<p><b>Listen.</b> Play the scene once. Notice which words the actors stress.</p><p><b>Shadow.</b> Start half a beat behind the voice. Copy the pauses and melody. Try 0.75× first.</p><p><b>Act it out.</b> Choose a character. Their lines go silent while the timing continues. Speak when you see “Your turn”.</p><p>Tap a line to start there. Use the repeat icon to loop it. Switch EN / ES to hear the other version.</p>','<p><b>Escuchar.</b> Escucha la escena. Fíjate en las palabras que destacan los personajes.</p><p><b>Repetir.</b> Empieza justo después de la voz e imita las pausas y la entonación. Prueba con 0.75×.</p><p><b>Actuar.</b> Elige un personaje. Sus líneas quedan en silencio mientras avanza el audio. Habla cuando veas “Tu turno”.</p><p>Toca una línea para empezar ahí. Usa el icono de repetición para practicarla en bucle. Cambia EN / ES para escuchar la otra versión.</p>')
-}
-$('#library').onclick=()=>{
- let m=modal(t('Choose a scene','Elige una escena'))
- scenes.forEach((s,i)=>{let el=document.createElement('button');el.className='choice'+(id===i?' on':'');el.innerHTML=s.title[lang]+'<span>'+s.level+' · '+clock(clips[2*i+lang][0].at(-1))+'</span>';el.onclick=()=>select(i);m.append(el)})
- let b=document.createElement('button');b.className='choice';b.innerHTML=t('Use my own script','Usar mi propio guion')+icon('plus');b.onclick=editor;m.append(b)
-}
-function editor(){
- let m=modal(t('My script','Mi guion'))
- m.innerHTML+='<p>'+t('Paste up to 1,000 words. Use one turn per line, with names like “Ana: Hello!” or “Leo: Hi!”. Device voices vary.','Pega hasta 1.000 palabras. Usa una línea por turno, por ejemplo “Ana: ¡Hola!” o “Leo: ¿Cómo estás?”. Las voces dependen del dispositivo.')+'</p><select id="language" aria-label="Language"><option>English</option><option>Español</option></select><p><textarea></textarea></p><div id="total"></div><button class="primary">'+t('Practice','Practicar')+'</button>'
- let area=$('textarea'),btn=$('.primary');area.ariaLabel=t('Script','Guion');area.value=custom?.text||'';$('#language').selectedIndex=lang
- area.oninput=()=>{let n=words(area.value);$('#total').textContent=n+' / 1000';btn.disabled=!n||n>1000};area.oninput()
- btn.onclick=()=>{
- let names=[],ls=[],ps=[],l=$('#language').selectedIndex
- area.value.trim().split(/\n+/).forEach((s,i)=>{
- let a=s.trim().match(/^([^:]{1,32}):\s*(.+)$/),name=a?a[1].trim():(l?'Voz ':'Voice ')+(i%2+1)
- if(!names.includes(name))names.push(name)
- let chunks=(a?a[2]:s).trim().split(/(?<=[.!?])\s+/)
- chunks.forEach(c=>{let w=c.split(/\s+/);while(w.length){let v=w.splice(0,30).join(' ');if(v){ls.push(v);ps.push(names.indexOf(name))}}})
- })
- if(!ls.length)return;custom={lines:ls,parts:ps,cast:names,text:area.value};lang=l;select(2)
- }
-}
-;['en','es'].forEach((v,i)=>$('#'+v).onclick=()=>{if(lang===i)return;if(id===2){editor();$('#language').selectedIndex=i;return}lang=i;init(idx)})
-document.onkeydown=e=>{if(e.code==='Space'&&!dlg.open&&!e.target.closest('button,select,input,textarea')){e.preventDefault();$('#play').click()}}
-init()
-</script></body></html>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Shadow Studio · ProfGermandario</title>
+<style>@font-face{font-family:DM;src:url(data:font/woff2;base64,d09GMgABAAAAAJBEABQAAAABKfgAAI/QAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGoYaG4GAMByMSj9IVkFShiIGYD9TVEFUgVwnMgCFBC9sEQgKgYEs5kELhB4AMIKPNAE2AiQDiDgEIAWHEgeJOAwHWxMZcYKNTZt6WG9W9dox98NpZyPabysQwLd9ZkaEjQMQgfzQZv//f1pSGUPTokkLgKK6/zvo0dBRRJpEIGqKJlqmKpWKTrHnmLO3HDjOuohcjWPV5cRZA1MmJFzVnKk1/ToxaNgOmUMIovNIldynIR5Dh1uOaWX0etNd/eZa1cQLWUF8rolAkvXlJxOpHLWaioGQ19WQJAiSIEsaPV0qPUEnPW75swHLeun1cdndJOZePt76tX9fo4LG0sPyMvOLb+7kAp0E9/Pqreb/iMeL4ntP3XSnyRX9DLPaBq+7CoxdHiNqRVxfgqe4+oqXWXCTv8biCa4BeaJvFHf753nd/HPfe0leQtgJIAQIKwwhBESWIYyZBYhuEEMSAoQYKIbpCsNAFcdC6g9IBQdRKdq6EWnB8S0qX9FdpWOp9eumy/z/31T/NxwekmSCAD0mWv+ZGaWPPunzInIhbZ3GtixpAA/Pf78f7Nc+FxoNEp4YMllsulkzrdbuw0tUaxaaaIbpJLEveoen6fxHxVKTpBrRu9jF7CInMbmkTdImNZqWikEL3lJMJ/hE/G9lYkyQmSBzYAr/o5/ZD+9m358EixCHhASiJIGEQoAg1lLxO51p18yZdvV3n+q/2d+K2Zi3422nBfyvnOX7v1stsixLxrGXkE45hg+nVOpO3dbMhvG0HIShRSQP32/r/wD2pE7rtPMia7H5vVt+5GftOqdaAZG60DcyuITEkc6iqlsyDSweAUUPDEHG2cj2Ufof5MDhAfICDXjGIEtqru6q+smu
+#cover{background:#141b38 url(data:image/svg+xml;base64,PHN2ZyB2aWV3Qm94PSIwIDAgMTIwMCAyNDQiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+DQo8ZGVmcz4NCjxsaW5lYXJHcmFkaWVudCBpZD0icyIgeDI9IjAiIHkyPSIxIj48c3RvcCBzdG9wLWNvbG9yPSIjMzQzNTY4Ii8+PHN0b3Agb2Zmc2V0PSIuMzQiIHN0b3AtY29sb3I9IiM5MDVlOTUiLz48c3RvcCBvZmZzZXQ9Ii42OCIgc3RvcC1jb2xvcj0iI2ZmOTk2YyIvPjxzdG9wIG9mZnNldD0iLjg1IiBzdG9wLWNvbG9yPSIjZmZjZTgxIi8+PC9saW5lYXJHcmFkaWVudD4NCjxsaW5lYXJHcmFkaWVudCBpZD0iZyI+PHN0b3Agc3RvcC1jb2xvcj0iIzE0MWIzOCIvPjxzdG9wIG9mZnNldD0iLjI5IiBzdG9wLWNvbG9yPSIjMTkxZjQxIi8+PHN0b3Agb2Zmc2V0PSIuNjEiIHN0b3AtY29sb3I9IiMyMTIzNDMiIHN0b3Atb3BhY2l0eT0iMCIvPjwvbGluZWFyR3JhZGllbnQ+DQo8bGluZWFyR3JhZGllbnQgaWQ9ImwiPjxzdG9wIHN0b3AtY29sb3I9IiNmZmQyNzciIHN0b3Atb3BhY2l0eT0iMCIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2ZmY2I2MyIgc3RvcC1vcGFjaXR5PSIuOSIvPjwvbGluZWFyR3JhZGllbnQ+DQo8cmFkaWFsR3JhZGllbnQgaWQ9ImhhbG8iPjxzdG9wIHN0b3AtY29sb3I9IiNmZmE0NjMiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNmZjk4NzEiIHN0b3Atb3BhY2l0eT0iMCIvPjwvcmFk
+#deck{position:sticky;top:0;z-index:2;background:#f7f8fc}#player,.script,dialog{background:white;border:1px solid var(--line);box-shadow:0 4px 15px #1a1f4406}#player{padding:20px 3%;gap:3%;border-radius:0 0 20px 20px}.transport,.options{gap:10px}#play{background:var(--blue);color:white;width:54px;height:54px;border-radius:50%;box-shadow:0 4px 10px #5046db33}#play:hover,.primary:hover{background:#3930ba}#play svg{width:26px;height:26px}.track{flex:1;gap:14px;font-variant-numeric:tabular-nums;font-size:13px;font-weight:600}#end{color:var(--muted)}#wave{position:relative;flex:1}#bars{height:44px;display:flex;align-items:center;gap:1.6px}#bars i{background:#c3c6dd;flex:1;border-radius:3px}#bars .past{background:var(--blue)}#seek{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}#wave:focus-within{outline:2px solid var(--blue)}select{appearance:none;background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14
+.script{border-radius:19px;padding:0 24px 16px}.heading{height:79px;gap:13px;padding:0 7px}h2{font-size:22px;letter-spacing:-.7px}#count{color:var(--muted);font-size:14px}#translate{margin-left:auto;color:#505974}#translate.on{color:var(--blue)}.row{width:100%;padding:19px 20px;text-align:left;gap:16px;justify-content:flex-start;border-radius:14px;font-weight:450;font-size:18px;line-height:1.5;border:1px solid transparent;align-items:flex-start}.row+.row:not(.current){border-top-color:#edf0f6}.row:hover{background:#f7f8ff;color:inherit}.row.current{background:#f0f0ff;border-color:#d5d2ff}.avatar{width:40px;height:40px;flex:none;border-radius:50%;display:grid;place-items:center;background:#ddd9ff;color:#5441ba;font-size:17px;font-weight:750}.name{font-size:14px;color:#5648c8;font-weight:750;margin-bottom:4px;gap:12px}.other .avatar{background:#ffdfcb;color:#994723}.other .name{color:#a14b27}.row svg{margin:auto 0 auto auto;color:#737c97}.current svg{color:var(--blue)}small{display:block
+@media(max-width:950px){.by{display:none}#cover{background-position:60% center;background-image:linear-gradient(90deg,#141b38 5%,transparent 75%),url(data:image/svg+xml;base64,PHN2ZyB2aWV3Qm94PSIwIDAgMTIwMCAyNDQiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+DQo8ZGVmcz4NCjxsaW5lYXJHcmFkaWVudCBpZD0icyIgeDI9IjAiIHkyPSIxIj48c3RvcCBzdG9wLWNvbG9yPSIjMzQzNTY4Ii8+PHN0b3Agb2Zmc2V0PSIuMzQiIHN0b3AtY29sb3I9IiM5MDVlOTUiLz48c3RvcCBvZmZzZXQ9Ii42OCIgc3RvcC1jb2xvcj0iI2ZmOTk2YyIvPjxzdG9wIG9mZnNldD0iLjg1IiBzdG9wLWNvbG9yPSIjZmZjZTgxIi8+PC9saW5lYXJHcmFkaWVudD4NCjxsaW5lYXJHcmFkaWVudCBpZD0iZyI+PHN0b3Agc3RvcC1jb2xvcj0iIzE0MWIzOCIvPjxzdG9wIG9mZnNldD0iLjI5IiBzdG9wLWNvbG9yPSIjMTkxZjQxIi8+PHN0b3Agb2Zmc2V0PSIuNjEiIHN0b3AtY29sb3I9IiMyMTIzNDMiIHN0b3Atb3BhY2l0eT0iMCIvPjwvbGluZWFyR3JhZGllbnQ+DQo8bGluZWFyR3JhZGllbnQgaWQ9ImwiPjxzdG9wIHN0b3AtY29sb3I9IiNmZmQyNzciIHN0b3Atb3BhY2l0eT0iMCIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2ZmY2I2MyIgc3RvcC1vcGFjaXR5PSIuOSIvPjwvbGluZWFyR3JhZGllbnQ+DQo8cmFkaWFsR3JhZGllbnQgaWQ9ImhhbG8i
+@media(max-width:730px){nav{height:64px;gap:6px}.brand{font-size:17px;gap:6px}.mark{width:31px;height:32px;gap:2px}#library{font-size:0;padding:7px;gap:0}#languages button{padding:5px 7px;font-size:13px}#help{padding:2px}#cover{margin-top:16px;height:185px;background-size:auto 100%;background-position:72% center;background-image:linear-gradient(90deg,#131a37dc,transparent 94%),linear-gradient(0deg,#111831a6,transparent 80%),url(data:image/svg+xml;base64,PHN2ZyB2aWV3Qm94PSIwIDAgMTIwMCAyNDQiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+DQo8ZGVmcz4NCjxsaW5lYXJHcmFkaWVudCBpZD0icyIgeDI9IjAiIHkyPSIxIj48c3RvcCBzdG9wLWNvbG9yPSIjMzQzNTY4Ii8+PHN0b3Agb2Zmc2V0PSIuMzQiIHN0b3AtY29sb3I9IiM5MDVlOTUiLz48c3RvcCBvZmZzZXQ9Ii42OCIgc3RvcC1jb2xvcj0iI2ZmOTk2YyIvPjxzdG9wIG9mZnNldD0iLjg1IiBzdG9wLWNvbG9yPSIjZmZjZTgxIi8+PC9saW5lYXJHcmFkaWVudD4NCjxsaW5lYXJHcmFkaWVudCBpZD0iZyI+PHN0b3Agc3RvcC1jb2xvcj0iIzE0MWIzOCIvPjxzdG9wIG9mZnNldD0iLjI5IiBzdG9wLWNvbG9yPSIjMTkxZjQxIi8+PHN0b3Agb2Zmc2V0PSIuNjEiIHN0b3AtY29sb3I9IiMyMT
+
+.row{overflow-wrap:anywhere}#bars{gap:1px}.listening .row.current{background:#fff;border-color:transparent}.listening .current .avatar{outline:2px solid var(--blue);outline-offset:3px}
+@media(max-width:730px){#cover{background-position:68% center}#meta{font-size:12px}.modes{font-size:13px}}
+</style><!--Copyright 2014 The DM Sans Project Authors (https://github.com/googlefonts/dm-fonts)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+https://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded, 
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
